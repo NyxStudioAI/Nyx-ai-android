@@ -23,6 +23,17 @@ $$;
 revoke all on function public.nyx_is_owner() from public, anon;
 grant execute on function public.nyx_is_owner() to authenticated;
 
+-- Repara el perfil existente de la única cuenta propietaria si ya estaba registrada
+-- y su correo está confirmado en Supabase Auth. Nunca promociona otra cuenta.
+update public.profiles p
+set role = 'owner',
+    badges = array(select distinct b from unnest(coalesce(p.badges,'{}'::text[]) || array['👑 Propietaria']::text[]) as b),
+    updated_at = now()
+from auth.users u
+where u.id = p.id
+  and lower(coalesce(u.email,'')) = 'uwuilulu994@gmail.com'
+  and u.email_confirmed_at is not null;
+
 -- Actualiza el trigger de protección conocido para permitir escrituras SOLO
 -- desde RPC SECURITY DEFINER que activan la bandera transaccional y validan owner.
 create or replace function public.nyx_protect_profile_fields()
