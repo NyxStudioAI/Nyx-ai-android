@@ -2,13 +2,6 @@ name: Build Nyx AI Android Release APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "builds/**"
-    paths:
-      - "NyxAI_V4.html"
-      - "NyxAI_Android_Project.zip"
-      - ".github/workflows/build-android-release.yml"
 
 permissions:
   contents: read
