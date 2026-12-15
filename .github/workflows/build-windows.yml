@@ -1,4 +1,5 @@
 name: Build Nyx AI Windows EXE
+# Rebuild after correcting NSIS assisted-installer settings
 
 on:
   workflow_dispatch:
