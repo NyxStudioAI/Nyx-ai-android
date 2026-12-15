@@ -71,8 +71,10 @@ jobs:
         run: |
           APK="$(find android-source/NyxAI_Android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f | head -n 1)"
           test -n "$APK"
-          test "$(stat -c%s "$APK")" -gt 100000
-          echo "APK generado: $APK ($(stat -c%s "$APK") bytes)"
+          test -s "$APK"
+          ASSET_BYTES="$(unzip -p "$APK" assets/index.html | wc -c)"
+          test "$ASSET_BYTES" -gt 100000
+          echo "APK generado: $APK ($(stat -c%s "$APK") bytes); HTML integrado: $ASSET_BYTES bytes"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
