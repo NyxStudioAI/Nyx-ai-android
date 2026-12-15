@@ -1,5 +1,4 @@
 name: Build Nyx AI Windows EXE
-# Rebuild after correcting NSIS assisted-installer settings
 
 on:
   workflow_dispatch:
@@ -8,7 +7,7 @@ on:
       - main
       - "builds/**"
     paths:
-      - "NyxAI_Android_Project.zip"
+      - "NyxAI_V4.html"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -26,16 +25,14 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Extract app files
+      - name: Prepare app files
         shell: pwsh
         run: |
-          Expand-Archive -Path NyxAI_Android_Project.zip -DestinationPath android-source -Force
-          $html = "android-source/NyxAI_Android/app/src/main/assets/index.html"
-          if (!(Test-Path $html)) {
-            throw "No se encontró el HTML principal de Nyx AI dentro del ZIP."
+          if (!(Test-Path "NyxAI_V4.html")) {
+            throw "No se encontró NyxAI_V4.html."
           }
           New-Item -ItemType Directory -Force -Path "desktop/www", "desktop/electron" | Out-Null
-          Copy-Item $html "desktop/www/index.html"
+          Copy-Item "NyxAI_V4.html" "desktop/www/index.html"
 
       - name: Create Electron desktop wrapper
         shell: pwsh
@@ -124,6 +121,15 @@ jobs:
       - name: Build Windows installer
         working-directory: desktop
         run: npm run build
+
+      - name: Verify EXE output
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "desktop/dist" -Filter "*.exe" -File | Select-Object -First 1
+          if (!$exe -or $exe.Length -lt 1000000) {
+            throw "El instalador EXE no se generó correctamente."
+          }
+          Write-Host "EXE generado: $($exe.FullName) ($($exe.Length) bytes)"
 
       - name: Upload Windows EXE
         uses: actions/upload-artifact@v4

@@ -7,7 +7,7 @@ on:
       - main
       - "builds/**"
     paths:
-      - "NyxAI_Android_Project.zip"
+      - "NyxAI_V4.html"
       - ".github/workflows/build-apk.yml"
 
 permissions:
@@ -53,6 +53,8 @@ jobs:
           test -f "$PROJECT_DIR/settings.gradle"
           test -f "$PROJECT_DIR/build.gradle"
           test -f "$PROJECT_DIR/app/build.gradle"
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
+          cp NyxAI_V4.html "$PROJECT_DIR/app/src/main/assets/index.html"
           echo "ANDROID_PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Set up Gradle
@@ -64,6 +66,13 @@ jobs:
         run: |
           cd "$ANDROID_PROJECT_DIR"
           gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK output
+        run: |
+          APK="$(find android-source/NyxAI_Android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          test -n "$APK"
+          test "$(stat -c%s "$APK")" -gt 100000
+          echo "APK generado: $APK ($(stat -c%s "$APK") bytes)"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

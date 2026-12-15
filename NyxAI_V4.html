@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171020">
+<title>Nyx AI</title>
+<style>
+:root{--bg:#100b18;--panel:#1b1426;--panel2:#261b35;--purple:#a875ed;--pink:#e3b8ff;--text:#f7f0ff;--muted:#b8a8c9;--line:#39294b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#34204c 0,#100b18 45%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;position:sticky;top:0;background:#100b18eF;backdrop-filter:blur(12px);z-index:3;border-bottom:1px solid var(--line)}
+.brand{font-size:25px;font-weight:900;letter-spacing:2px;color:#e6caff}.sub{font-size:11px;color:var(--muted);letter-spacing:2px}
+nav{display:flex;gap:8px;padding:12px 14px;overflow:auto;position:sticky;top:77px;background:#100b18ed;z-index:2}
+nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:13px;padding:10px 13px;font-weight:650}
+nav button.active,.primary{background:linear-gradient(135deg,#8150c5,#56328a);border-color:#a875ed}
+main{padding:10px 14px 90px;max-width:720px;margin:auto}.hero{background:linear-gradient(135deg,#2b1c3d,#171020);border:1px solid #553b70;border-radius:20px;padding:19px;margin:8px 0 16px}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:18px 0 10px}.muted{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
+input,textarea,select{width:100%;background:#100b18;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:inherit;margin:5px 0 10px}
+textarea{min-height:78px;resize:vertical}label{font-size:12px;color:var(--muted)}
+button{cursor:pointer}.small{padding:7px 10px;font-size:12px}.danger{background:#482331;border-color:#794052}
+.avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#8d5cc6,#39234f);display:grid;place-items:center;font-size:22px}.profile-avatar-wrap{position:relative;display:inline-flex;flex:0 0 46px}.profile-avatar-wrap .avatar{width:46px;height:46px;overflow:hidden}.verified-avatar-mark{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#72e5ff 0%,#2588ff 48%,#2451d8 100%);color:#fff;border:2.5px solid #fff;font:900 14px/1 Arial,sans-serif;letter-spacing:-1px;text-shadow:0 1px 2px #123b9c;box-shadow:0 0 0 2px #191126,0 0 9px 3px #36baffaa,0 2px 5px #0009;z-index:2;animation:verifiedGlow 2.4s ease-in-out infinite}
+.verified-avatar-mark::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid #71dfff88;pointer-events:none}
+.role-avatar-mark{position:absolute;right:-6px;top:-6px;min-width:23px;height:23px;padding:0 4px;border-radius:8px;display:grid;place-items:center;color:#fff;border:2px solid #fff;font:900 11px/1 Arial,sans-serif;letter-spacing:0;z-index:3;box-shadow:0 0 0 2px #191126,0 2px 7px #000b;text-shadow:0 1px 2px #0008}
+.role-avatar-mark.role-admin{background:linear-gradient(145deg,#ff9b83,#dc263f);box-shadow:0 0 0 2px #191126,0 0 10px 3px #ff465b99,0 2px 7px #000b}
+.role-avatar-mark.role-mod{background:linear-gradient(145deg,#d7a2ff,#7437c8);box-shadow:0 0 0 2px #191126,0 0 10px 3px #b66bff99,0 2px 7px #000b}
+.role-avatar-mark.role-owner{background:linear-gradient(145deg,#fff0a6,#d18a20);color:#492600;font-size:13px;box-shadow:0 0 0 2px #191126,0 0 11px 4px #ffc94fbb,0 2px 7px #000b}
+.role-avatar-mark.role-user{display:none}
+
+@keyframes verifiedGlow{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px #191126,0 0 8px 2px #36baff88,0 2px 5px #0009}50%{filter:brightness(1.2);box-shadow:0 0 0 2px #191126,0 0 13px 5px #36baffcc,0 2px 5px #0009}}
+.chatbox{height:48vh;min-height:280px;overflow:auto;background:#120d1b;border:1px solid var(--line);border-radius:16px;padding:12px}
+.scene-chat-intro{background:linear-gradient(135deg,#2a183d,#171020);border:1px solid #9b65c9;border-radius:14px;padding:13px;margin:4px 0 14px;white-space:pre-wrap}.scene-chat-intro strong{color:#e8c9ff}.scene-chat-intro p{margin:8px 0;color:#eee2f8;line-height:1.5}.scene-chat-intro small{color:#c9a5e8}
+.msg{padding:10px 12px;border-radius:14px;margin:8px 0;max-width:88%;white-space:pre-wrap;line-height:1.45}.user{background:#53347b;margin-left:auto}.bot{background:#292039}.notice{font-size:12px;color:#d5b9f5;background:#241832;padding:10px;border-radius:12px;margin:10px 0}
+.fetish-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin:12px 0 18px}
+.fetish-grid label{display:flex;align-items:center;gap:8px;background:#171020;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:42px}
+.fetish-grid input{width:auto;margin:0;accent-color:#a875ed}
+.fetish-group-title{margin:20px 0 8px;color:var(--accent,#c6a0ff);font-size:1rem}
+#fetishPreferences .muted{line-height:1.5}
+.hidden{display:none!important}.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#100b18ed;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));font-size:11px;color:var(--muted);text-align:center}
+
+/* Diseño adaptable para PC, tablet y Android */
+html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+button, input, textarea, select { max-width: 100%; }
+button { touch-action: manipulation; }
+main { width: min(100%, 760px); }
+nav { scrollbar-width: thin; }
+nav button { white-space: nowrap; min-height: 42px; }
+.chatbox { overflow-wrap: anywhere; }
+.msg { overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+  header { padding: 24px max(24px, calc((100vw - 1120px)/2)); }
+  nav {
+    top: 82px;
+    justify-content: center;
+    padding: 14px 24px;
+    gap: 12px;
+  }
+  nav button, .btn { padding: 11px 16px; transition: transform .15s ease, border-color .15s ease, filter .15s ease; }
+  nav button:hover, .btn:hover { transform: translateY(-1px); border-color: var(--purple); filter: brightness(1.08); }
+  main { width: min(100% - 48px, 1040px); padding: 24px 0 110px; }
+  .hero { padding: 28px; }
+  .card { padding: 20px; }
+  #chat .chatbox { height: 58vh; min-height: 420px; }
+  #characters, #memory, #settings, #worlds { max-width: 900px; margin-inline: auto; }
+  #home .hero { min-height: 220px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+  footer { padding: 12px 24px; }
+}
+@media (min-width: 1100px) {
+  main { width: min(100% - 64px, 1120px); }
+  #chat { max-width: 1040px; margin-inline: auto; }
+  #chat .chatbox { height: 62vh; }
+}
+@media (max-width: 520px) {
+  header { padding: 17px 14px 12px; }
+  .brand { font-size: 22px; }
+  nav { top: 70px; padding: 10px; gap: 6px; }
+  nav button { padding: 9px 11px; font-size: 12px; }
+  main { padding: 10px 10px 88px; }
+  .row { flex-wrap: wrap; }
+  .row > .grow { flex: 1 1 100%; }
+  .chatbox { height: 48vh; min-height: 240px; }
+  .msg { max-width: 94%; }
+  footer { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+.profile-photo{width:52px;height:52px;object-fit:cover;border-radius:16px;border:1px solid var(--purple)}
+.badge-chip{display:inline-block;padding:4px 8px;margin:3px 4px 3px 0;border-radius:999px;background:#352348;border:1px solid #76549a;font-size:11px}.profile-preview{background:linear-gradient(135deg,#2b1c3d,#171020);border:1px solid #76549a;border-radius:15px;padding:14px;margin:12px 0}.profile-bio{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;color:#e9dff4}.profile-role{font-weight:800}
+.admin-user{border-top:1px solid var(--line);padding:12px 0}
+.scene-author{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:800;margin:4px 0 8px}
+.scene-author.moderator{background:#542b45;border-color:#e879b0;color:#ffd1e7}
+.scene-author.admin{background:#5b2028;border-color:#f05b68;color:#ffd4d8}
+.scene-author.owner{background:#f8dce9;border-color:#f3a9c8;color:#7b3656}
+
+
+
+/* Chat inmersivo inspirado en la referencia visual */
+body.chat-mode>header,body.chat-mode>nav,body.chat-mode>footer{display:none!important}
+body.chat-mode main{width:100%;max-width:900px;padding:0 12px 14px;margin:0 auto}
+body.chat-mode{background:radial-gradient(ellipse at 50% 0%,#392451 0%,#15101e 52%,#090810 100%)}
+.nyx-chat-screen{height:100dvh;min-height:100dvh;display:flex;flex-direction:column;gap:10px;position:relative;padding:0 0 max(8px,env(safe-area-inset-bottom))}
+.chat-topbar{display:flex;align-items:center;gap:10px;padding:10px 2px 8px;flex-shrink:0}
+.chat-back,.chat-tool{border:0;border-radius:50%;width:42px;height:42px;background:#171b27d9;color:#fff;font-size:25px;display:grid;place-items:center;flex-shrink:0}
+.chat-tool{font-size:18px;background:#242334d9}
+.chat-person{display:flex;align-items:center;gap:9px;flex:1;min-width:0;background:#202331e8;border:1px solid #ffffff20;border-radius:28px;padding:5px 12px 5px 6px}
+.chat-person b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-person small{display:block;color:#c2bfd0;font-size:11px}
+.chat-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#b889ef,#43245f);font-size:21px}
+.chat-options{flex-shrink:0;background:#171b27e8;border:1px solid #ffffff20;border-radius:15px;color:#f7f0ff;overflow:hidden}
+.chat-options summary{padding:9px 13px;font-size:12px;color:#d7c9e8;cursor:pointer;list-style:none}
+.chat-options summary:after{content:'⌄';float:right}
+.chat-options-inner{padding:0 12px 10px;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+.chat-options-inner label{align-self:end}.chat-options-inner select{margin:3px 0 6px;padding:9px;font-size:13px}
+.chat-options-inner .notice{grid-column:1/-1;margin:2px 0}
+#chat .chatbox{flex:1;height:auto;min-height:180px;overflow-y:auto;background:linear-gradient(180deg,#11152170,#0d111bd9);border:1px solid #ffffff16;border-radius:18px;padding:14px 12px;backdrop-filter:blur(5px)}
+#chat .scene-chat-intro{background:#171b27d9;border:1px solid #bd8bfa70;border-radius:16px;padding:13px 15px;margin:2px 0 18px;box-shadow:0 8px 28px #0003}
+#chat .scene-chat-intro strong{font-size:17px;color:#fff}
+#chat .scene-chat-intro p{font-size:14px;color:#d8d4e2;line-height:1.5}
+#chat .msg{position:relative;padding:12px 14px;margin:12px 0;max-width:92%;border-radius:17px;white-space:pre-wrap;line-height:1.55;font-size:14px;box-shadow:0 4px 16px #0002}
+#chat .msg.bot{background:#252839d9;border:1px solid #ffffff18;border-top-left-radius:5px;margin-right:auto;color:#f0edf7}
+#chat .msg.user{background:linear-gradient(135deg,#68449a,#49316f);border:1px solid #c49af455;border-top-right-radius:5px;margin-left:auto;color:#fff}
+.scene-chat-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid #ffffff20;margin-bottom:5px}.msg-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.msg-wrap:has(.msg.user){align-items:flex-end}.rewind-message{font-size:11px;padding:5px 9px;opacity:.82}
+.chat-composer{flex-shrink:0;background:#242936eF;border:1px solid #ffffff25;border-radius:22px;padding:10px 12px 8px;box-shadow:0 8px 28px #0004;backdrop-filter:blur(14px)}
+#chat .chat-composer textarea{display:block;background:transparent;border:0;outline:0;box-shadow:none;resize:none;min-height:46px;max-height:120px;padding:5px 2px;margin:0;color:#fff;font-size:15px}
+#chat .chat-composer textarea::placeholder{color:#b7b6c2}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.composer-hint{font-size:11px;color:#c3bdcf}
+.send-round{width:39px;height:39px;border:0;border-radius:50%;background:linear-gradient(135deg,#b58ae9,#7045a7);color:#fff;font-size:19px}
+.composer-note{font-size:10px;color:#aaa6b5;padding:5px 2px 0}
+#chat .empty{color:#c6bfd1}
+@media(max-width:520px){body.chat-mode main{padding:0 9px 8px}.nyx-chat-screen{gap:8px}.chat-topbar{padding-top:max(8px,env(safe-area-inset-top))}.chat-options-inner{grid-template-columns:1fr 1fr}#chat .chatbox{padding:10px 8px}.chat-composer{border-radius:20px}}
+@media(min-width:760px){.nyx-chat-screen{height:calc(100dvh - 24px);min-height:600px;padding-top:8px}.chat-topbar{padding-inline:4px}#chat .chatbox{padding:20px 24px}.chat-composer{margin-bottom:8px}}
+
+
+/* Navegación compacta: inferior en móvil y lateral en PC */
+body{padding-left:0}
+nav.nyx-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;top:auto;display:flex;align-items:center;justify-content:space-around;gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#050507f5;border-top:1px solid #ffffff18;backdrop-filter:blur(16px);overflow-x:auto;overflow-y:hidden}
+nav.nyx-nav button{width:48px;height:48px;min-width:42px;padding:0;border:0;border-radius:17px;background:transparent;color:#aaa;display:grid;place-items:center;font-size:24px;line-height:1;flex:0 0 auto}
+nav.nyx-nav button.active{color:#fff;background:#292333}
+nav.nyx-nav button.nav-create{width:58px;height:52px;border-radius:20px;background:#dfff00;color:#111;font-size:34px;box-shadow:0 5px 18px #dfff0033}
+nav.nyx-nav button span{display:block}
+nav.nyx-nav button.nav-generator{width:64px;min-width:64px;height:52px;gap:1px;font-size:20px;color:#e6caff}
+nav.nyx-nav button.nav-generator small{display:block;font-size:9px;line-height:1;color:#e6caff;font-weight:700}
+@media(min-width:760px){nav.nyx-nav button.nav-generator{width:62px;height:58px}}
+
+body:not(.chat-mode) main{padding-bottom:100px}
+@media(min-width:760px){
+ nav.nyx-nav{top:0;bottom:0;left:0;right:auto;width:82px;flex-direction:column;justify-content:center;gap:13px;padding:18px 10px;border-top:0;border-right:1px solid #ffffff18;overflow-x:hidden;overflow-y:auto}
+ nav.nyx-nav button{width:54px;height:54px;font-size:25px}
+ nav.nyx-nav button.nav-create{width:58px;height:58px;font-size:36px;margin:8px 0}
+ header{margin-left:82px;padding-left:28px!important}
+ body:not(.chat-mode) main{margin-left:82px;width:calc(100% - 82px);max-width:1120px;padding-bottom:40px}
+ footer{left:82px}
+ body.chat-mode>nav.nyx-nav{display:none!important}
+}
+@media(max-width:759px){body:not(.chat-mode)>header{padding-bottom:12px}body:not(.chat-mode)>footer{display:none}}
+
+
+/* Biblioteca de escenas: catálogo visual inspirado en la referencia */
+.scene-library{max-width:1200px!important}
+.scene-library-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 0 16px}
+.scene-library-head h1{font-size:25px;margin:4px 0}
+.scene-add{width:48px;height:48px;border:0;border-radius:17px;background:#dfff00;color:#101010;font-size:31px;line-height:1;box-shadow:0 5px 18px #dfff0028}
+.scene-search-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px);gap:10px;align-items:center}
+.scene-search-row input,.scene-search-row select{height:48px;margin:0;border-radius:25px;background:#17171b;border-color:#25232a;padding-inline:17px}
+.scene-categories{display:flex;gap:21px;overflow-x:auto;white-space:nowrap;padding:16px 2px 12px;margin:0 -2px 8px;scrollbar-width:none}
+.scene-categories::-webkit-scrollbar{display:none}
+.scene-categories button{border:0;background:transparent;color:#99939f;padding:5px 0 8px;border-radius:0;font-size:14px;font-weight:700;position:relative}
+.scene-categories button.active{color:#fff}
+.scene-categories button.active:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:#dfff00}
+.scene-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:7px 0 10px}
+.scene-section-title h2{margin:0;font-size:17px}
+.scene-section-title p{margin:3px 0 0}
+.scene-refresh{width:38px;height:38px;border-radius:50%;background:#1c1a21;border:1px solid #34303b;color:#ddd;font-size:23px}
+.scene-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.scene-card{--scene-accent:#8b5cf6;min-width:0;overflow:hidden;background:#111113;border:2px solid var(--scene-accent);border-radius:12px;display:flex;flex-direction:column;box-shadow:0 0 0 1px color-mix(in srgb,var(--scene-accent) 30%,transparent),0 5px 18px color-mix(in srgb,var(--scene-accent) 28%,transparent);transition:border-color .2s,box-shadow .2s}
+.scene-card-cover{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:linear-gradient(135deg,#30203e,#141018)}
+.scene-card-no-cover{aspect-ratio:4/5;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#69458a,#21172b 65%,#111);font-size:48px;color:#e7d2ff}
+.scene-card-body{padding:10px 10px 11px;min-width:0}
+.scene-card-title{font-size:15px;font-weight:800;line-height:1.25;margin:0 0 6px;overflow-wrap:anywhere}
+.scene-card-description{font-size:12px;line-height:1.4;color:#99949f;margin:0 0 9px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.scene-card-tags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.scene-card-tag{font-size:10px;color:#d2cbd9;background:#28252d;border:1px solid #3a3541;border-radius:20px;padding:4px 8px}
+.scene-card .scene-author{font-size:9px;padding:4px 7px;margin:0 0 8px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-card-actions{display:flex;gap:6px;flex-wrap:wrap}
+.scene-card-actions .btn{font-size:11px;padding:8px 9px;border-radius:10px}
+.scene-card-actions .primary{flex:1;min-width:90px}
+@media(min-width:760px){.scene-library{padding-top:20px!important}.scene-library-head h1{font-size:30px}.scene-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.scene-card-body{padding:13px}.scene-card-title{font-size:16px}.scene-card-description{font-size:13px;-webkit-line-clamp:5}}
+@media(min-width:1120px){.scene-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+@media(max-width:420px){.scene-search-row{grid-template-columns:minmax(0,1fr) 132px;gap:7px}.scene-search-row input,.scene-search-row select{font-size:12px;padding-inline:12px}.scene-categories{gap:17px}.scene-card-body{padding:8px}.scene-card-title{font-size:14px}.scene-card-description{-webkit-line-clamp:3}.scene-grid{gap:9px}}
+
+
+.profile-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}
+.profile-name-badges{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px}
+.name-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:7px;font-size:12px;font-weight:900;line-height:1;border:1px solid rgba(255,255,255,.28);box-shadow:0 0 9px currentColor;vertical-align:middle}
+.name-badge.owner{color:#ffd76a;background:rgba(255,190,45,.16);border-color:#ffd76a}
+.name-badge.admin{color:#ff7777;background:rgba(255,65,65,.15);border-color:#ff7777}
+.name-badge.mod{color:#c69aff;background:rgba(155,85,255,.16);border-color:#c69aff}
+.name-badge.verified{color:#65caff;background:rgba(35,155,255,.16);border-color:#65caff;border-radius:50%;min-width:21px;width:21px;padding:0}
+.name-badge.extra{color:#e5d5ff;background:rgba(150,95,255,.14);border-color:rgba(190,150,255,.65);box-shadow:none}
+
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.grid .admin-user{min-width:0}.grid img{display:block;object-fit:cover;max-height:260px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="brand">✦ NYX AI</div><div class="sub">TU UNIVERSO · TUS PERSONAJES · TUS HISTORIAS</div><div class="muted">Compatible con PC, tablet y Android · Diseño adaptable</div></header>
+<nav class="nyx-nav" aria-label="Navegación principal">
+<button class="active" data-tab="home" title="Inicio" aria-label="Inicio"><span>⌖</span></button>
+<button data-tab="profile" title="Mi perfil" aria-label="Mi perfil"><span>●</span></button>
+<button data-tab="connection" title="Conectar sistema" aria-label="Conectar sistema"><span>↔</span></button>
+<button data-tab="admin" id="adminNavBtn" class="hidden" title="Administración" aria-label="Administración"><span>♜</span></button>
+<button data-tab="scenes" class="nav-create" title="Escenas y crear" aria-label="Escenas y crear"><span>＋</span></button>
+<button data-tab="characters" title="Personajes" aria-label="Personajes"><span>☻</span></button>
+<button data-tab="club" title="Club de Nyx" aria-label="Club de Nyx"><span>♧</span></button>
+<button data-tab="memory" title="Memoria" aria-label="Memoria"><span>▤</span></button>
+<button data-tab="worlds" title="Mundos" aria-label="Mundos"><span>◎</span></button>
+<button data-tab="community" title="Comunidad" aria-label="Comunidad"><span>♧</span></button>
+<button data-tab="imagegen" class="nav-generator" title="Generador de imágenes" aria-label="Generador de imágenes"><span>✧</span><small>Generador</small></button>
+</nav>
+<main>
+<section id="home">
+<div class="hero"><div class="sub">BIENVENIDO/A A TU UNIVERSO</div><h1>¿Qué historia crearemos hoy?</h1><p class="muted">Crea personajes, guarda tus escenas y continúa tus historias cuando quieras.</p><button class="btn primary" onclick="activeSceneId=null;activeSceneIntro=null;showTab('chat')">＋ Nuevo roleplay</button></div>
+<div class="card"><div class="row"><div class="avatar">✧</div><div class="grow"><b>Tu espacio creativo</b><div class="muted">Abre Nyx desde PC o Android. Los datos se guardan por separado en cada navegador; usa Exportar/Importar para trasladar tus historias.</div></div></div></div>
+<div class="notice">Nyx AI utiliza una función segura de Supabase para generar respuestas. Inicia sesión para conversar.</div>
+
+<h2>Accesos rápidos</h2>
+<div class="card" style="border-color:#8e62bd;background:linear-gradient(135deg,#2b1c3d,#171020)">
+  <div class="row"><div class="avatar">✧</div><div class="grow"><b>Generador de imágenes</b><div class="muted">Crea ilustraciones para tus personajes e historias.</div></div><button class="btn primary" onclick="showTab('imagegen')">Abrir</button></div>
+</div><div class="row"><button class="btn grow" onclick="showTab('characters')">Crear personaje</button><button class="btn grow" onclick="showTab('memory')">Ver memoria</button></div>
+</section>
+<section id="chat" class="hidden nyx-chat-screen">
+<div class="chat-topbar">
+ <button class="chat-back" onclick="showTab(activeSceneIntro?'scenes':'home')" aria-label="Volver">‹</button>
+ <div class="chat-person"><div class="chat-avatar">✦</div><div class="grow"><b id="chatHeaderName">Nyx AI</b><small id="chatHeaderSub">Tu historia · Roleplay</small></div></div>
+ <button class="chat-tool" onclick="clearChat()" title="Limpiar conversación">↻</button>
+ <button class="chat-tool" onclick="document.getElementById('chatOptions').open=!document.getElementById('chatOptions').open" title="Opciones">☰</button>
+</div>
+<details id="chatOptions" class="chat-options">
+ <summary>Opciones de conversación</summary>
+ <div class="chat-options-inner">
+  <div id="sceneChatActions" class="scene-chat-actions hidden">
+   <button class="btn" onclick="restartSceneChat()">↻ Reiniciar chat</button>
+   <button class="btn danger" onclick="deleteSceneChat()">⌫ Borrar chat</button>
+   <button class="btn" onclick="editActiveScene()">✎ Editar escena</button>
+   <span class="notice" style="grid-column:1/-1">Para rebobinar, usa el botón «Rebobinar aquí» debajo del mensaje elegido.</span>
+  </div>
+  <label>Tu personaje (lo interpretas tú)</label><select id="chatCharacter"></select>
+  <label>Mundo</label><select id="chatWorld"><option value="">Sin mundo seleccionado</option></select>
+  <label>Estilo de narración</label><select id="perspective"><option value="protagonista">Centrada en mi personaje</option><option value="cinematografica">Narración cinematográfica</option></select>
+  <label for="contentMode">Modo de contenido</label><select id="contentMode" onchange="saveContentMode()"><option value="normal">Normal</option><option value="adult">Adulto +18</option></select>
+  <div class="notice" id="contentModeNotice">Modo Normal: historias generales, aventuras, romance y drama.</div>
+ </div>
+</details>
+<div class="chatbox" id="chatbox"><div class="empty">Tu historia comienza aquí…</div></div>
+<div class="chat-composer">
+ <textarea id="chatInput" placeholder="Enviar mensaje…" aria-label="Tu mensaje"></textarea>
+ <div class="composer-bottom"><span class="composer-hint">Tu personaje · Nyx AI</span><button class="send-round" onclick="sendMessage()" aria-label="Enviar mensaje">➤</button></div>
+ <div class="composer-note">Si la conexión falla, tu mensaje permanecerá disponible para reintentar.</div>
+</div>
+</section>
+<section id="scenes" class="hidden scene-library">
+<div class="scene-library-head"><div><div class="sub">DESCUBRE TU PRÓXIMA HISTORIA</div><h1>Explorar escenas</h1></div><button class="scene-add" onclick="document.getElementById('sceneCreateCard').scrollIntoView({behavior:'smooth'})" aria-label="Crear una escena" title="Crear una escena">＋</button></div>
+<div class="scene-search-row"><input id="sceneSearch" class="grow" placeholder="⌕  Buscar historias o personajes" oninput="renderSceneCards()"><select id="sceneGenreFilter" aria-label="Filtrar por género" onchange="renderSceneCards()"><option value="">Todos los géneros</option><option>Anime</option><option>Romance</option><option>Fantasía</option><option>Drama</option><option>Terror</option><option>Misterio</option><option>Ciencia ficción</option><option>Vida escolar</option><option>Aventura</option><option>Otro</option></select></div>
+<div class="scene-categories" role="tablist" aria-label="Categorías de escenas">
+<button class="active" data-scene-filter="explorar" onclick="setSceneFilter('explorar',this)">Explorar</button>
+<button data-scene-filter="nuevas" onclick="setSceneFilter('nuevas',this)">Nuevas</button>
+<button data-scene-filter="romance" onclick="setSceneFilter('romance',this)">Romance</button>
+<button data-scene-filter="drama" onclick="setSceneFilter('drama',this)">Drama</button>
+<button data-scene-filter="rpg" onclick="setSceneFilter('rpg',this)">RPG</button>
+<button data-scene-filter="intriga" onclick="setSceneFilter('intriga',this)">Intriga</button>
+<button data-scene-filter="fantasia" onclick="setSceneFilter('fantasia',this)">Fantasía</button>
+</div>
+<div class="scene-section-title"><div><h2>Historias de la comunidad</h2><p class="muted">Portadas, personajes y mundos creados por usuarios.</p></div><button class="scene-refresh" onclick="loadScenes()" title="Actualizar escenas" aria-label="Actualizar escenas">↻</button></div>
+<div id="sceneList" class="scene-grid"><div class="empty">Inicia sesión para cargar la biblioteca.</div></div>
+<div class="card" id="sceneCreateCard">
+<h2 style="margin-top:0">＋ Publicar una escena</h2>
+<label for="sceneTitle">Título</label><input id="sceneTitle" maxlength="80" placeholder="Ej. La academia de medianoche">
+<label for="sceneDescription">Descripción</label><textarea id="sceneDescription" maxlength="500" placeholder="De qué trata la historia y qué la hace interesante..."></textarea>
+<label for="sceneGenre">Género</label><select id="sceneGenre"><option>Anime</option><option>Romance</option><option>Fantasía</option><option>Drama</option><option>Terror</option><option>Misterio</option><option>Ciencia ficción</option><option>Vida escolar</option><option>Aventura</option><option>Otro</option></select>
+<label for="sceneCharacters">Personajes participantes</label><input id="sceneCharacters" maxlength="240" placeholder="Ej. Akane, Yuzuki y personajes originales">
+<label for="sceneSetting">Lugar / ambientación</label><input id="sceneSetting" maxlength="180" placeholder="Ej. Una academia en una ciudad futurista">
+<label for="sceneCover">URL de imagen para la portada (opcional)</label><input id="sceneCover" type="url" placeholder="https://...">
+<label for="sceneOpening">Inicio de la historia / contexto para Nyx</label><textarea id="sceneOpening" maxlength="3000" placeholder="Describe la situación inicial y los personajes que debe interpretar Nyx..."></textarea>
+<div class="notice">Publicar hará que la escena sea visible para todos los usuarios. No incluyas datos personales ni enlaces a contenido que no tengas permiso de compartir.</div>
+<button class="btn primary" id="publishSceneBtn" onclick="publishScene()">Publicar escena</button>
+<p class="muted" id="sceneStatus"></p>
+</div>
+</section>
+<section id="characters" class="hidden">
+<h1>Mi personaje</h1><p class="muted">Esta ficha representa al protagonista que TÚ interpretas. Nyx nunca lo tratará como un personaje secundario ni lo interpretará por ti.</p>
+<div class="card">
+<h2 style="margin-top:0">＋ Nuevo personaje</h2>
+<label>Nombre</label><input id="cName" placeholder="Ej. Yuzuki">
+<label>Personalidad</label><textarea id="cPersonality" placeholder="Tierna, peligrosa, sarcástica..."></textarea>
+<label>Aspecto</label><textarea id="cAppearance" placeholder="Cabello, ojos, ropa, rasgos..."></textarea>
+<label>Historia / contexto</label><textarea id="cBackstory" placeholder="Su pasado, objetivos y relaciones..."></textarea>
+<label class="row" style="margin:8px 0"><input id="cFuta" type="checkbox" style="width:auto;margin:0"> Futa / Futanari (solo personaje adulto)</label>
+<p class="muted">Esta característica pertenece únicamente a este personaje. Puedes cambiarla al editar su ficha.</p><div class="notice">Identidad global de la Propietaria: tu protagonista es adulta Futa/Futanari en todos los chats, incluso si una ficha individual no marca esa casilla.</div>
+<button class="btn primary" id="saveCharacterBtn" onclick="addCharacter()">Guardar personaje</button>
+<button class="btn hidden" id="cancelCharacterEditBtn" onclick="cancelCharacterEdit()">Cancelar edición</button>
+</div><div id="characterList"></div>
+<div class="card" style="margin-top:14px"><h2>✦ Memoria Global de Personajes</h2><p class="muted">Tus fichas se registran en una biblioteca compartida por todos tus chats. Nyx podrá reconocer sus nombres, apariencias, personalidades e historias sin que tengas que presentarlos de nuevo.</p><div id="globalMemoryStatus" class="notice">Memoria global activa en este dispositivo. Inicia sesión para sincronizarla entre Android y PC.</div><button class="btn" onclick="syncGlobalCharacters(true)">Sincronizar ahora</button></div>
+</section>
+<section id="club" class="hidden">
+<h1>✦ Club de Nyx</h1>
+<p class="muted">Un elenco cerrado de diez personajes adultas. Elige una para abrir su perfil e iniciar una conversación individual. Cada una conserva su propio historial.</p><div class="notice">En todos los chats del Club, la Propietaria conserva su identidad de mujer adulta Futa/Futanari. Nyx nunca controla sus acciones.</div>
+<div class="notice">Las diez integrantes tienen 21 años o más, son lesbianas y tienen una personalidad muy atrevida, pervertida y provocadora: disfrutan coquetear, insinuar y explorar fantasías con mujeres adultas. Cada una expresa ese lado de forma distinta. Sus dinámicas sumisas y masoquistas son consensuadas, con límites claros y posibilidad de detener o cambiar la escena. El contenido sexual solo aparece con el Modo Adulto activado.</div>
+<div id="clubRoster"></div>
+<div id="clubConversation" class="card hidden">
+ <div class="row"><div class="avatar" id="clubAvatar">✦</div><div class="grow"><b id="clubName">Personaje</b><div class="muted" id="clubSubtitle"></div></div><button class="btn small" onclick="closeClubChat()">Volver al club</button></div>
+ <p class="muted" id="clubBio"></p>
+ <div class="chatbox" id="clubChatbox"><div class="empty">Inicia la conversación…</div></div>
+ <label for="clubInput">Tu mensaje</label><textarea id="clubInput" placeholder="Escribe lo que le dices o haces en la escena…"></textarea>
+ <div class="row"><button class="btn primary grow" id="clubSendBtn" onclick="sendClubMessage()">Enviar mensaje</button><button class="btn" onclick="clearClubChat()">Limpiar chat</button></div>
+ <p class="muted">Este chat es independiente del roleplay principal y de las otras integrantes del club.</p>
+</div>
+</section>
+
+
+<section id="profile" class="hidden">
+<h1>✦ Cuenta y perfil</h1>
+<div class="notice">Gestiona aquí tu cuenta, foto, biografía e insignias personales.</div>
+
+<div class="card" id="authCard">
+ <h2 style="margin-top:0">Iniciar sesión</h2>
+ <label>Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" placeholder="tu@correo.com">
+ <label>Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña">
+ <div class="row"><button class="btn primary grow" onclick="signInNyx()">Iniciar sesión</button><button class="btn grow" onclick="signUpNyx()">Crear cuenta</button></div>
+ <p class="muted">La contraseña la gestiona Supabase Authentication; Nyx AI no la almacena en localStorage.</p>
+</div>
+<div class="card hidden" id="signedInCard">
+ <div class="profile-preview" id="profilePreview">
+  <div class="row"><div class="profile-avatar-wrap"><div class="avatar" id="profileAvatar">✦</div></div><div class="grow"><div class="profile-name-line"><b id="profileNameLabel">Mi perfil</b><span id="profileNameBadges" class="profile-name-badges" aria-label="Insignias del perfil"></span></div><div class="muted" id="profileEmailLabel"></div><div id="profileRoleBadge" class="hidden"></div><div id="profileBadges" class="hidden"></div></div></div>
+  <h3>Biografía</h3><div class="profile-bio" id="profileBioPreview">Todavía no has escrito una biografía.</div>
+ </div>
+
+ <div class="card" id="profileSocialCard">
+  <h2 style="margin-top:0">👥 Comunidad</h2>
+  <div class="row">
+   <div class="grow"><strong id="followersCount">0</strong><div class="muted">Seguidores</div></div>
+   <div class="grow"><strong id="followingCount">0</strong><div class="muted">Siguiendo</div></div>
+  </div>
+  <div class="row">
+   <button class="btn grow" onclick="showNyxFollowList('followers')">Ver seguidores</button>
+   <button class="btn grow" onclick="showNyxFollowList('following')">Ver seguidos</button>
+  </div>
+  <h3>Encontrar personas</h3>
+  <input id="followSearchInput" maxlength="40" placeholder="Buscar por nombre visible">
+  <button class="btn" onclick="searchNyxPeople()">Buscar</button>
+  <div id="followSearchResults" class="muted">Busca personas para seguirlas.</div>
+  <div id="followListResults"></div>
+  <p class="muted" id="followStatus">La función social necesita habilitar su tabla y políticas en Supabase.</p>
+ </div>
+ <h2>Editar perfil</h2>
+ <label>Nombre visible</label><input id="profileNameInput" maxlength="40" placeholder="Tu nombre">
+ <label>Foto de perfil (JPG, PNG, WEBP, GIF)</label><input id="profileImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+ <label for="profileBioInput">Tu biografía (máximo 300 caracteres)</label><textarea id="profileBioInput" maxlength="300" placeholder="Cuéntales a los demás un poco sobre ti..."></textarea><div class="muted" id="bioCounter">0/300</div>
+ <div class="notice">Tus insignias de rango se muestran automáticamente según los permisos de tu cuenta. VIP, Especial y Verificado se asignan desde administración.</div>
+ <div class="row"><button class="btn primary grow" onclick="saveNyxProfile()">Guardar perfil</button><button class="btn danger" onclick="signOutNyx()">Cerrar sesión</button></div>
+ <p class="muted" id="profileStatus"></p>
+</div>
+</section>
+<section id="connection" class="hidden">
+<h1>Conectar sistema</h1>
+<p class="muted">Configuración inicial de la conexión de cuentas y sincronización. Esta sección es independiente del perfil y del Panel de Administración.</p>
+<div class="card" id="backendSetupCard">
+ <h2 style="margin-top:0">Conectar sistema de cuentas</h2>
+ <label>URL del proyecto Supabase</label><input id="sbUrl" placeholder="https://tu-proyecto.supabase.co">
+ <label>Clave pública (anon / publishable)</label><input id="sbAnon" placeholder="Clave pública de Supabase">
+ <button class="btn primary" onclick="saveSupabaseConfig()">Guardar conexión</button>
+ <p class="muted" id="sbStatus">Todavía no hay backend conectado.</p>
+ <p class="muted">No pegues aquí claves secretas (service_role). La clave pública está diseñada para usarse en el navegador junto con políticas RLS.</p>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<h1>✦ Panel de Administración</h1><p class="muted">Administración central: conexión del sistema, estilo narrativo, preferencias globales, cerebro de IA y gestión de la comunidad.</p>
+<div class="notice">Acceso reservado a moderadores, administradores y propietaria según sus permisos. Las funciones de rango e insignias permanecen restringidas a la cuenta propietaria. Los permisos reales se verifican en el backend.</div>
+<div class="card">
+ <h2 style="margin-top:0">Usuarios, rangos e insignias</h2>
+ <p class="muted">Solo la cuenta Propietaria puede cambiar rangos. Propietaria está reservada y nunca aparece como opción asignable. Las insignias son independientes del rango.</p>
+ <label>Buscar correo</label><input id="adminSearch" type="search" placeholder="correo@ejemplo.com">
+ <button class="btn primary" onclick="loadAdminUsers()">Cargar usuarios</button>
+ <div id="adminUsers"><p class="muted">Inicia sesión como administradora para gestionar usuarios.</p></div>
+</div>
+<div class="card" id="nyxAdminOverview">
+ <h2 style="margin-top:0">📊 Resumen y auditoría</h2>
+ <p class="muted">Estadísticas del sistema y registro de acciones administrativas.</p>
+ <div id="nyxAdminStats" class="row" style="flex-wrap:wrap"><span class="muted">Cargando estadísticas…</span></div>
+ <button class="btn small" onclick="loadNyxAdminDashboard()">Actualizar estadísticas</button>
+ <h3>Actividad reciente</h3><div id="nyxAdminAudit" class="muted">Cargando auditoría…</div>
+</div>
+<div class="card" id="communityReportsAdmin">
+ <h2 style="margin-top:0">🚩 Denuncias de la comunidad</h2>
+ <p class="muted">Revisa reportes de publicaciones y registra una decisión.</p>
+ <button class="btn small" onclick="loadNyxCommunityReports()">Actualizar denuncias</button>
+ <div id="nyxCommunityReportsList" class="muted">Cargando denuncias…</div>
+</div>
+<div class="card" id="moderationCard">
+ <h2 style="margin-top:0">🛡️ Moderación y sanciones</h2>
+ <p class="muted">Moderadores y administradores pueden advertir, silenciar y aplicar baneos temporales. Los baneos permanentes y los desbaneos quedan reservados a administración y propietaria.</p>
+ <label for="modSearch">Buscar usuario por correo</label><input id="modSearch" type="email" placeholder="usuario@ejemplo.com">
+ <label for="modAction">Tipo de sanción</label><select id="modAction"><option value="warning">Advertencia</option><option value="mute">Silenciar 24 horas</option><option value="temp_ban">Baneo temporal</option><option value="permanent_ban">Baneo permanente (solo admin/propietaria)</option></select>
+ <label for="modDuration">Duración del baneo temporal</label><select id="modDuration"><option value="1">1 día</option><option value="3">3 días</option><option value="7" selected>7 días</option><option value="14">14 días</option><option value="30">30 días</option><option value="90">90 días</option></select>
+ <label for="modReason">Motivo (obligatorio)</label><textarea id="modReason" maxlength="500" placeholder="Explica brevemente el motivo de la sanción..."></textarea>
+ <button class="btn primary" onclick="applyNyxModeration()">Aplicar sanción</button>
+ <button class="btn" onclick="loadNyxModerationHistory()">Actualizar historial</button>
+ <div id="moderationStatus" class="notice">El sistema de sanciones necesita la migración SQL de moderación.</div>
+ <h3>Historial reciente</h3><div id="moderationHistory" class="muted">Todavía no se cargó el historial.</div>
+</div>
+<div class="card">
+ <h2 style="margin-top:0">Insignias disponibles</h2>
+ <p class="muted">👑 Propietaria · 🛡️ Administrador · 🔨 Moderador · 💎 VIP · ☑️ Verificado · 🌟 Especial</p>
+</div>
+
+<div class="card" id="adminConfiguration">
+ <h2 style="margin-top:0">⚙️ Configuración central de Nyx AI</h2>
+ <p class="muted">Los ajustes globales de la plataforma se administran desde este único apartado. El perfil personal permanece separado.</p>
+ <h3>Conexión del sistema</h3>
+ 
+ <h3>Estilo narrativo global</h3>
+ <p class="muted">Define el tono y las reglas narrativas generales que utilizará Nyx AI.</p>
+ <h1>Estilo de Roleplay</h1>
+<p class="muted">Personaliza el tono, ritmo y narración de tus historias. Las preferencias de contenido +18 están en su propia categoría.</p>
+<div class="card">
+<label for="tone">Tono narrativo</label>
+<select id="tone">
+<option>Flexible / adaptativo</option><option>Oscuro y misterioso</option><option>Anime y dramático</option><option>Realista y cotidiano</option><option>Fantástico y épico</option><option>Romántico y emotivo</option><option>Terror y suspense</option>
+</select>
+<label for="intensity">Intensidad emocional: <span id="intensityValue">3</span>/5</label>
+<input id="intensity" type="range" min="1" max="5" value="3">
+<label for="drama">Dramatismo: <span id="dramaValue">3</span>/5</label>
+<input id="drama" type="range" min="1" max="5" value="3">
+<label for="autonomy">Autonomía de los personajes: <span id="autonomyValue">4</span>/5</label>
+<input id="autonomy" type="range" min="1" max="5" value="4">
+<label for="detail">Nivel de detalle narrativo</label>
+<select id="detail"><option>Equilibrado</option><option>Breve y directo</option><option>Detallado y descriptivo</option><option>Muy cinematográfico</option></select>
+<label for="rules">Reglas y preferencias de mi universo</label>
+<textarea id="rules" placeholder="Ej. No controlar las acciones de mi personaje. Mantener la continuidad. Los personajes deben tener iniciativa propia..."></textarea>
+<label class="row" style="margin:8px 0"><input id="initiative" type="checkbox" style="width:auto;margin:0"> Permitir que los personajes tomen iniciativa en la escena</label>
+<button class="btn primary" onclick="saveSettings()">Guardar preferencias</button>
+</div>
+
+
+
+<div class="card">
+ <h2 style="margin-top:0">🧠 Cerebro de Nyx AI · Proveedores y conexión</h2>
+ <p class="muted">Nyx AI se conecta mediante funciones seguras de Supabase. La selección de proveedor y modelo se administra en el backend; las claves privadas permanecen en Supabase y nunca se almacenan en este navegador.</p>
+ <p id="aiStatus" class="muted">Conexión pendiente de publicar en Supabase.</p>
+ <button class="btn" onclick="testAI()">Probar conexión</button>
+ <div class="notice">Para usar el cerebro debes iniciar sesión en tu cuenta de Nyx. El secreto NSFW_API_KEY debe permanecer en Supabase; nunca lo pegues en esta página ni lo compartas.</div>
+</div>
+
+<div class="notice">Estas opciones configuran tu perfil narrativo; el proveedor de IA conserva sus propias condiciones y restricciones.</div>
+
+ <h3>Preferencias de contenido +18</h3>
+ <h1>Preferencias +18</h1>
+<p class="muted">Una categoría independiente del estilo narrativo. Tus preferencias se aplican como contexto global a todos tus chats de roleplay cuando activas el Modo Adulto +18.</p>
+<div class="card" id="fetishPreferences">
+ <h2 style="margin-top:0">Preferencias de roleplay +18</h2>
+ <p class="muted">Catálogo ampliado de preferencias narrativas para historias entre adultos. No existe una lista universal cerrada: puedes añadir gustos propios en el campo personalizado. Marcar una opción no obliga a incluirla en cada escena.</p>
+ <div class="notice">Estas preferencias son globales: se aplican a todos tus chats de roleplay, no solo a una escena o personaje. El modelo las recibe cuando está activado el Modo Adulto +18. Todos los participantes en situaciones sexuales deben ser adultos y el consentimiento y los límites acordados deben respetarse.</div>
+ <h3 class="fetish-group-title">Identidad, cuerpos y fantasía</h3>
+ <div class="fetish-grid">
+  <label><input class="fetish-option" type="checkbox" value="Personajes futanari adultos"> Futa / Futanari</label>
+  <label><input class="fetish-option" type="checkbox" value="Gigantes, miniaturas y contrastes de escala"> Diferencias de tamaño</label>
+  <label><input class="fetish-option" type="checkbox" value="Vore ficticio y fantástico, solo adultos y dentro de límites acordados"> Vore fantástico</label>
+  <label><input class="fetish-option" type="checkbox" value="Transformaciones corporales fantásticas"> Transformaciones</label>
+  <label><input class="fetish-option" type="checkbox" value="Híbridos, neko y rasgos antropomórficos"> Híbridos y criaturas</label>
+  <label><input class="fetish-option" type="checkbox" value="Criaturas y tentáculos de fantasía, sin daño realista"> Tentáculos fantásticos</label>
+  <label><input class="fetish-option" type="checkbox" value="Hechizos, poderes y cambios mágicos"> Magia y poderes</label>
+  <label><input class="fetish-option" type="checkbox" value="Criaturas sobrenaturales adultas y fantasía oscura"> Monstruos y fantasía oscura</label>
+  <label><input class="fetish-option" type="checkbox" value="Androides, cyborgs y escenarios futuristas"> Ciencia ficción</label>
+  <label><input class="fetish-option" type="checkbox" value="Diferencias ficticias entre especies adultas"> Roles de especie</label>
+ </div>
+ <h3 class="fetish-group-title">Dinámicas y relaciones</h3>
+ <div class="fetish-grid">
+  <label><input class="fetish-option" type="checkbox" value="Dominación y sumisión consensuadas"> Dominación y sumisión</label>
+  <label><input class="fetish-option" type="checkbox" value="BDSM consensuado con límites claros"> BDSM</label>
+  <label><input class="fetish-option" type="checkbox" value="Restricciones y bondage consensuados"> Bondage</label>
+  <label><input class="fetish-option" type="checkbox" value="Roles de autoridad entre adultos y acordados"> Roles de autoridad</label>
+  <label><input class="fetish-option" type="checkbox" value="Servicio, protocolo y obediencia consensuados"> Servicio y obediencia</label>
+  <label><input class="fetish-option" type="checkbox" value="Adoración, worship y devoción romántica"> Adoración y devoción</label>
+  <label><input class="fetish-option" type="checkbox" value="Dinámicas protectoras y de cuidado entre adultos"> Protección y cuidado</label>
+  <label><input class="fetish-option" type="checkbox" value="Romance intenso y vínculos emocionales"> Romance intenso</label>
+  <label><input class="fetish-option" type="checkbox" value="Relaciones románticas y afectivas entre mujeres adultas (lesbianismo), con consentimiento y respeto mutuo"> Lesbianismo / romance entre mujeres</label>
+  <label><input class="fetish-option" type="checkbox" value="Celos ficticios tratados como drama acordado"> Celos ficticios</label>
+  <label><input class="fetish-option" type="checkbox" value="Rivalidad, provocación y tensión romántica"> Rivalidad y tensión</label>
+ </div>
+ <h3 class="fetish-group-title">Sensaciones y juego de roles</h3>
+ <div class="fetish-grid">
+  <label><input class="fetish-option" type="checkbox" value="Cosquillas y juego sensorial consensuado"> Cosquillas</label>
+  <label><input class="fetish-option" type="checkbox" value="Masajes y relajación"> Masajes</label>
+  <label><input class="fetish-option" type="checkbox" value="Privación visual consensuada"> Venda en los ojos</label>
+  <label><input class="fetish-option" type="checkbox" value="Frío y calor suaves, seguros y consensuados"> Juegos de temperatura</label>
+  <label><input class="fetish-option" type="checkbox" value="Sensibilidad y estímulos sensoriales no dañinos"> Sensibilidad sensorial</label>
+  <label><input class="fetish-option" type="checkbox" value="Cosplay, uniformes ficticios y disfraces de adultos"> Cosplay y disfraces</label>
+  <label><input class="fetish-option" type="checkbox" value="Lencería y vestimenta temática"> Lencería y vestuario</label>
+  <label><input class="fetish-option" type="checkbox" value="Tacones, botas y calzado como elemento estético"> Tacones y calzado</label>
+  <label><input class="fetish-option" type="checkbox" value="Guantes, accesorios y prendas temáticas"> Guantes y accesorios</label>
+  <label><input class="fetish-option" type="checkbox" value="Citas, habitaciones y escenarios íntimos ficticios"> Escenarios privados</label>
+ </div>
+ <h3 class="fetish-group-title">Exhibición, observación y ambiente</h3>
+ <div class="fetish-grid">
+  <label><input class="fetish-option" type="checkbox" value="Exhibicionismo ficticio consensuado entre adultos"> Exhibicionismo ficticio</label>
+  <label><input class="fetish-option" type="checkbox" value="Voyeurismo ficticio consensuado entre adultos"> Voyeurismo ficticio</label>
+  <label><input class="fetish-option" type="checkbox" value="Desnudez artística o no explícita entre adultos"> Desnudez no explícita</label>
+  <label><input class="fetish-option" type="checkbox" value="Baile, performance y provocación escénica"> Baile y performance</label>
+  <label><input class="fetish-option" type="checkbox" value="Sesiones fotográficas y poses acordadas"> Fotografía ficticia</label>
+  <label><input class="fetish-option" type="checkbox" value="Suspense y riesgo ficticio sin daño sexual real"> Riesgo escénico</label>
+  <label><input class="fetish-option" type="checkbox" value="Escenarios públicos ficticios con privacidad y consentimiento respetados"> Lugares públicos ficticios</label>
+ </div>
+ <h3 class="fetish-group-title">BDSM y sensaciones pactadas</h3>
+ <div class="fetish-grid">
+  <label><input class="fetish-option" type="checkbox" value="Nalgadas dentro de un juego consensuado y no lesivo"> Nalgadas pactadas</label>
+  <label><input class="fetish-option" type="checkbox" value="Azotes ficticios pactados, sin lesiones gráficas"> Azotes pactados</label>
+  <label><input class="fetish-option" type="checkbox" value="Inmovilización de fantasía consensuada y reversible"> Inmovilización segura</label>
+  <label><input class="fetish-option" type="checkbox" value="Órdenes, reglas y protocolos pactados"> Órdenes y reglas</label>
+  <label><input class="fetish-option" type="checkbox" value="Retos, recompensas y juegos de confianza"> Recompensas y retos</label>
+  <label><input class="fetish-option" type="checkbox" value="Humillación verbal ficticia previamente acordada y con límites"> Humillación acordada</label>
+  <label><input class="fetish-option" type="checkbox" value="Cuidado posterior, contención y recuperación emocional"> Aftercare</label>
+ </div>
+ <h3 class="fetish-group-title">Temas narrativos y preferencias adicionales</h3>
+ <div class="fetish-grid">
+  <label><input class="fetish-option" type="checkbox" value="Triángulos románticos con acuerdos explícitos entre adultos"> Triángulos románticos consensuados</label>
+  <label><input class="fetish-option" type="checkbox" value="Relaciones múltiples consensuadas entre adultos"> Poliamor</label>
+  <label><input class="fetish-option" type="checkbox" value="Sedución, coqueteo y tensión romántica"> Sedución y coqueteo</label>
+  <label><input class="fetish-option" type="checkbox" value="Matrimonio, compromiso y vínculos de pareja"> Matrimonio y compromiso</label>
+  <label><input class="fetish-option" type="checkbox" value="Secretos y drama romántico ficticio sin engaño impuesto"> Secretos románticos</label>
+  <label><input class="fetish-option" type="checkbox" value="Roles ficticios de trabajo entre adultos"> Roles profesionales</label>
+  <label><input class="fetish-option" type="checkbox" value="Uniformes y vestuario de fantasía para adultos"> Uniformes temáticos</label>
+  <label><input class="fetish-option" type="checkbox" value="Otros gustos descritos por la persona usuaria"> Personalización libre</label>
+ </div>
+ <label for="customFetishes">Otros gustos o fetiches (personalizados)</label>
+ <textarea id="customFetishes" placeholder="Escribe otros temas separados por comas..."></textarea>
+ <label for="fetishLimits">Límites y temas que no quieres incluir</label>
+ <textarea id="fetishLimits" placeholder="Escribe aquí tus límites, temas excluidos o condiciones..."></textarea>
+ <button class="btn primary" onclick="saveFetishPreferences()">Guardar preferencias +18</button>
+ <p id="fetishStatus" class="muted">Tus preferencias se guardan en este dispositivo.</p>
+</div>
+
+ <p class="muted">La configuración del cerebro y los proveedores se gestiona desde el backend seguro. Las claves secretas, incluida NSFW_API_KEY, deben permanecer en Supabase y nunca mostrarse ni guardarse en el navegador. La prueba de conexión está disponible en la sección de estilo narrativo de este panel.</p>
+</div>
+</section>
+
+<section id="memory" class="hidden">
+<h1>Memoria</h1><p class="muted">Tus notas locales y recuerdos automáticos privados de tu cuenta.</p>
+<div class="card"><b>Notas importantes</b><textarea id="memoryNote" placeholder="Escribe hechos que Nyx AI debe tener presentes: relaciones, eventos, reglas del mundo..."></textarea><button class="btn primary" onclick="saveMemory()">Guardar memoria</button></div>
+<div class="card"><b>Memoria automática sincronizada</b><p id="automaticMemoryStatus" class="muted">Inicia sesión y ejecuta el SQL de memoria automática para activar esta función.</p><div id="automaticMemoryList" class="muted">Todavía no se han cargado recuerdos automáticos.</div><div class="row" style="margin-top:10px"><button class="btn small" onclick="loadAutomaticMemories()">Actualizar recuerdos</button><button class="btn danger small" onclick="clearAutomaticMemories()">Eliminar recuerdos automáticos</button></div><p class="muted">Nyx guardará resúmenes breves de hechos útiles para la continuidad. Solo tu cuenta puede leerlos. Puedes revisarlos o eliminarlos aquí.</p></div>
+<div class="card"><b>Resumen de tus datos</b><p id="memoryStats" class="muted"></p><button class="btn danger small" onclick="exportData()">Exportar copia de seguridad</button> <button class="btn small" onclick="document.getElementById('importFile').click()">Importar copia</button><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div>
+<div class="notice">La memoria se almacena en el almacenamiento del navegador. Si borras los datos del navegador o cambias de teléfono, puedes perderla. Exporta copias periódicamente.</div>
+</section>
+
+
+
+
+
+
+
+<section id="worlds" class="hidden">
+<h1>Mis mundos</h1>
+<p class="muted">Crea universos alternativos y guarda sus reglas para tus roleplays.</p>
+<div class="hero">
+ <div class="sub">UNIVERSO ESPECIAL</div>
+ <h1>🌌 Mundo de Gigantes</h1>
+ <p class="muted">Un mundo donde tu personaje puede ser enorme y el entorno, las ciudades y los demás personajes se adaptan a su tamaño.</p>
+ <button class="btn primary" onclick="loadGiantWorld()">＋ Crear / cargar mundo gigante</button>
+</div>
+<div class="card">
+ <h2 style="margin-top:0">Configuración del mundo</h2>
+ <label>Nombre del mundo</label><input id="wName" placeholder="Ej. El reino de los gigantes">
+ <label>¿Quién será gigante?</label><select id="wRole"><option>Mi personaje / usuario</option><option>Un personaje que yo elija</option><option>Varios personajes</option><option>Todos los habitantes son gigantes</option></select>
+ <label>Altura de tu personaje</label><input id="wHeight" placeholder="Ej. 150 pies (45,7 metros)">
+ <label>Escenario</label><select id="wSetting"><option>Ciudad moderna a escala humana</option><option>Reino de fantasía</option><option>Escuela con estudiantes gigantes</option><option>Mundo donde todos conocen a los gigantes</option><option>Un mundo diminuto</option><option>Personalizado</option></select>
+ <label>Reglas del mundo</label><textarea id="wRules" placeholder="Ej. Los edificios parecen pequeños junto a mí; las personas son conscientes de mi tamaño; describir siempre la diferencia de escala y las reacciones del entorno."></textarea>
+ <label>Estilo de la historia</label><select id="wMood"><option>Aventura y fantasía</option><option>Cotidiano y divertido</option><option>Drama y emoción</option><option>Misterio y suspense</option><option>Épico y cinematográfico</option></select>
+ <div class="row"><button class="btn primary grow" onclick="saveWorld()">Guardar mundo</button><button class="btn grow" onclick="loadGiantWorld()">Usar plantilla</button></div>
+</div>
+<div class="card">
+ <b>Mundos guardados</b><div id="worldList" class="muted" style="margin-top:8px"></div>
+</div>
+<div class="card">
+ <h2 style="margin-top:0">📖 Historias y capítulos</h2>
+ <label for="nyxStoryWorld">Mundo relacionado</label><select id="nyxStoryWorld"><option value="">Sin mundo</option></select>
+ <label for="nyxStoryTitle">Título de la historia</label><input id="nyxStoryTitle" maxlength="120" placeholder="Ej. El comienzo de una nueva aventura">
+ <label for="nyxStorySynopsis">Resumen</label><textarea id="nyxStorySynopsis" maxlength="3000" placeholder="Describe la trama y sus personajes..."></textarea>
+ <button class="btn primary" onclick="createNyxStory()">Crear historia</button>
+ <div id="nyxStoryStatus" class="muted" aria-live="polite"></div>
+ <div id="nyxStoryList"></div>
+</div>
+<div class="notice">Con sesión iniciada, los mundos, historias y capítulos nuevos se guardan en Supabase con acceso privado por cuenta. Sin conexión, se conservan localmente en este dispositivo.</div>
+</section>
+
+
+<section id="community" class="hidden">
+ <h1>Comunidad de Nyx</h1><p class="muted">Comparte personajes, mundos e historias con otros usuarios.</p>
+ <div class="card">
+  <h2>Publicar en la comunidad</h2>
+  <label for="nyxPostType">Tipo de publicación</label><select id="nyxPostType"><option value="character">Personaje</option><option value="world">Mundo</option><option value="story">Historia</option></select>
+  <label for="nyxPostTitle">Título</label><input id="nyxPostTitle" maxlength="100" placeholder="Nombre de tu creación">
+  <label for="nyxPostDescription">Descripción</label><textarea id="nyxPostDescription" maxlength="1000" placeholder="Cuenta de qué trata..."></textarea>
+  <label for="nyxPostPayload">Datos adicionales (JSON opcional)</label><textarea id="nyxPostPayload" placeholder='{"personality":"...","appearance":"..."}'></textarea>
+  <label><input type="checkbox" id="nyxPostPublic" checked> Publicación pública</label>
+  <button class="btn primary" onclick="publishNyxCommunityPost()">Publicar</button>
+  <div id="nyxCommunityStatus" class="muted" aria-live="polite"></div>
+ </div>
+ <div class="row"><button class="btn" onclick="loadNyxCommunity('all')">Todas</button><button class="btn" onclick="loadNyxCommunity('character')">Personajes</button><button class="btn" onclick="loadNyxCommunity('world')">Mundos</button><button class="btn" onclick="loadNyxCommunity('story')">Historias</button></div>
+ <div id="nyxCommunityFeed" class="card" aria-live="polite">Inicia sesión para explorar la comunidad.</div>
+</section>
+<section id="imagegen" class="hidden">
+ <h1>Generador de imágenes</h1><p class="muted">Crea ilustraciones y guarda tus resultados en una galería privada.</p>
+ <div class="card">
+  <label for="nyxImagePrompt">Describe la imagen</label><textarea id="nyxImagePrompt" maxlength="1200" placeholder="Una ilustración anime de una estudiante con cabello violeta..."></textarea>
+  <label for="nyxImageStyle">Estilo</label><select id="nyxImageStyle"><option value="anime">Anime</option><option value="manga">Manga</option><option value="fantasy">Fantasía</option><option value="pastel">Pastel</option><option value="cyberpunk">Cyberpunk</option></select>
+  <button class="btn primary" id="nyxGenerateImageBtn" onclick="generateNyxImage()">Generar imagen</button>
+  <div id="nyxImageStatus" class="muted" aria-live="polite"></div><div id="nyxImagePreview"></div>
+ </div>
+ <div class="card"><div class="row"><h2 class="grow">Mi galería privada</h2><button class="btn" onclick="loadNyxImageGallery()">Actualizar</button></div><div id="nyxImageGallery" class="grid"></div></div>
+</section>
+
+</main>
+<footer>NYX AI V4 · PC + ANDROID · Tus datos permanecen en este navegador</footer>
+<script>
+const KEY='nyxai_v01';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"characters":[],"messages":[],"memory":"","settings":{}}');
+data.settings=data.settings||{};if(data.settings.ownerFuta===undefined)data.settings.ownerFuta=true;data.clubChats=data.clubChats||{};data.worlds=data.worlds||[];data.stories=data.stories||[];data.ai=data.ai||{};data.ai.provider='nsfwroleplay';
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();scheduleGlobalCharacterSync()}
+function showTab(tab){if(tab==='club'&&!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de la cuenta Propietaria verificada.');tab='profile'}document.body.classList.toggle('chat-mode',tab==='chat');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='chat')renderChat();if(tab==='club')renderClub();if(tab==='scenes')loadScenes();if(tab==='characters')renderCharacters();if(tab==='memory'){renderMemory();loadAutomaticMemories();}if(tab==='admin'){renderSettings();loadFetishPreferences();}if(tab==='worlds')renderWorlds();if(tab==='community')loadNyxCommunity('all');if(tab==='imagegen')loadNyxImageGallery();if(tab==='profile')refreshNyxAccount();if(tab==='admin')openAdminTab()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+let editingCharacterId=null;
+function resetCharacterForm(){['cName','cPersonality','cAppearance','cBackstory'].forEach(id=>document.getElementById(id).value='');document.getElementById('cFuta').checked=false;editingCharacterId=null;document.getElementById('saveCharacterBtn').textContent='Guardar personaje';document.getElementById('cancelCharacterEditBtn').classList.add('hidden')}
+function cancelCharacterEdit(){resetCharacterForm()}
+function addCharacter(){
+ let name=document.getElementById('cName').value.trim();if(!name){alert('Escribe un nombre.');return}
+ const fields={name,personality:document.getElementById('cPersonality').value,appearance:document.getElementById('cAppearance').value,backstory:document.getElementById('cBackstory').value,futa:document.getElementById('cFuta').checked,updated_at:new Date().toISOString()};
+ if(editingCharacterId!==null){const target=data.characters.find(x=>x.id===editingCharacterId);if(target)Object.assign(target,fields);alert('Ficha del personaje actualizada.')}
+ else{data.characters.push({id:Date.now(),...fields});alert('Personaje guardado.')}
+ resetCharacterForm();persist();
+}
+function editCharacter(id){
+ const c=data.characters.find(x=>x.id===id);if(!c)return;
+ editingCharacterId=id;document.getElementById('cName').value=c.name||'';document.getElementById('cPersonality').value=c.personality||'';document.getElementById('cAppearance').value=c.appearance||'';document.getElementById('cBackstory').value=c.backstory||'';document.getElementById('cFuta').checked=!!c.futa;
+ document.getElementById('saveCharacterBtn').textContent='Guardar cambios';document.getElementById('cancelCharacterEditBtn').classList.remove('hidden');document.getElementById('cName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function renderCharacters(){
+ characterList.innerHTML='';
+ if(!data.characters.length)characterList.innerHTML='<div class="empty">Todavía no tienes personajes. ¡Crea el primero!</div>';
+ data.characters.forEach(c=>{
+  let d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class="row"><div class="avatar">✦</div><div class="grow"><b></b><div class="muted"></div></div><button class="btn small edit-character">Editar</button><button class="btn danger small delete-character">Eliminar</button></div><p class="muted"></p>`;
+  d.querySelector('b').textContent=c.name;d.querySelector('.row .muted').textContent=c.personality||'Sin personalidad definida';
+  d.querySelectorAll('.muted')[1].textContent=[c.appearance,c.backstory,c.futa?'Futa / Futanari (personaje adulto)':''].filter(Boolean).join(' · ');
+  d.querySelector('.edit-character').onclick=()=>editCharacter(c.id);
+  d.querySelector('.delete-character').onclick=()=>{if(confirm('¿Eliminar '+c.name+'?')){data.characters=data.characters.filter(x=>x.id!==c.id);persist()}};
+  characterList.appendChild(d);
+ });
+ chatCharacter.innerHTML='';data.characters.forEach(c=>{let o=document.createElement('option');o.value=c.id;o.textContent=c.name;chatCharacter.appendChild(o)});
+ let cw=document.getElementById('chatWorld');if(cw){let selected=cw.value;cw.innerHTML='<option value="">Sin mundo seleccionado</option>';data.worlds.forEach(w=>{let o=document.createElement('option');o.value=w.id;o.textContent=w.name;cw.appendChild(o)});if([...cw.options].some(o=>o.value===selected))cw.value=selected;}}
+// --- Memoria Global de Personajes: biblioteca compartida entre todos los chats ---
+let globalSyncTimer=null, globalSyncBusy=false;
+function globalCharacterSnapshot(){return (data.characters||[]).map(c=>({id:String(c.id),name:c.name||'',personality:c.personality||'',appearance:c.appearance||'',backstory:c.backstory||'',futa:!!c.futa,updated_at:c.updated_at||new Date().toISOString()}));}
+function globalCharactersPrompt(excludeId){
+ const chars=(data.characters||[]).filter(c=>String(c.id)!==String(excludeId));
+ if(!chars.length)return 'BIBLIOTECA GLOBAL DE PERSONAJES: todavía no hay otros personajes guardados.';
+ return 'BIBLIOTECA GLOBAL DE PERSONAJES (referencias persistentes disponibles en TODOS los chats):\n'+chars.map(c=>`• ${c.name}: personalidad ${c.personality||'no definida'}; apariencia ${c.appearance||'no definida'}; historia ${c.backstory||'no definida'}; Futa/Futanari ${c.futa?'sí (adulto)':'no indicado'}.`).join('\n')+'\nUsa estos datos para reconocer y mantener consistencia cuando el usuario mencione a alguno. No introduzcas a estos personajes por tu cuenta si no encajan en la escena. No controles sus acciones si el usuario los está interpretando.';
+}
+function updateGlobalMemoryStatus(msg){const el=document.getElementById('globalMemoryStatus');if(el)el.textContent=msg;}
+function scheduleGlobalCharacterSync(){if(!sb||!nyxSession)return;clearTimeout(globalSyncTimer);globalSyncTimer=setTimeout(()=>syncGlobalCharacters(false),900);}
+async function syncGlobalCharacters(manual=false){
+ if(!sb||!nyxSession){if(manual)alert('Inicia sesión con tu cuenta para sincronizar la memoria entre dispositivos.');return}
+ if(globalSyncBusy)return;globalSyncBusy=true;
+ try{
+  const rows=globalCharacterSnapshot().map(c=>({...c,user_id:nyxSession.user.id}));
+  const {error:delError}=await sb.from('nyx_global_characters').delete().eq('user_id',nyxSession.user.id);
+  if(delError)throw delError;
+  if(rows.length){const {error}=await sb.from('nyx_global_characters').insert(rows);if(error)throw error;}
+  updateGlobalMemoryStatus(`Memoria global sincronizada: ${rows.length} personaje(s). Disponible en todos tus chats y dispositivos.`);
+  if(manual)alert('Memoria Global sincronizada correctamente.');
+ }catch(e){updateGlobalMemoryStatus('La memoria funciona localmente, pero no se pudo sincronizar con Supabase: '+(e.message||e));if(manual)alert('No se pudo sincronizar: '+(e.message||e)+'. Ejecuta primero el SQL actualizado.');}
+ finally{globalSyncBusy=false;}
+}
+async function loadGlobalCharacters(){
+ if(!sb||!nyxSession)return;
+ try{
+  const {data:rows,error}=await sb.from('nyx_global_characters').select('id,name,personality,appearance,backstory,futa,updated_at').eq('user_id',nyxSession.user.id);
+  if(error)throw error;
+  if(Array.isArray(rows)&&rows.length){
+   const byId=new Map((data.characters||[]).map(c=>[String(c.id),c]));
+   rows.forEach(r=>{const old=byId.get(String(r.id));if(!old||new Date(r.updated_at||0)>new Date(old.updated_at||0))byId.set(String(r.id),{...r,id:isNaN(Number(r.id))?r.id:Number(r.id)});});
+   data.characters=[...byId.values()];localStorage.setItem(KEY,JSON.stringify(data));renderCharacters();
+  }else if((data.characters||[]).length){await syncGlobalCharacters(false);}
+  updateGlobalMemoryStatus(`Memoria global lista: ${data.characters.length} personaje(s). Sincronizada con tu cuenta.`);
+ }catch(e){updateGlobalMemoryStatus('Memoria local disponible. Para sincronizar entre dispositivos, ejecuta el SQL actualizado de Memoria Global.');}
+}
+async function sendMessage(){
+ if(!nyxEnsureNotBlocked())return;
+ const input=document.getElementById('chatInput');
+ const text=input.value.trim();
+ if(!text)return;
+ const characterSelect=document.getElementById('chatCharacter');
+ const worldSelect=document.getElementById('chatWorld');
+ const c=(data.characters||[]).find(x=>String(x.id)===String(characterSelect.value));
+ if(!c){alert('Primero crea y selecciona tu personaje.');showTab('characters');return;}
+ if(!sb||!nyxSession){alert('Inicia sesión en tu cuenta de Nyx y configura Supabase primero.');showTab('profile');return;}
+ const world=(data.worlds||[]).find(w=>String(w.id)===String(worldSelect.value));
+ const perspective=document.getElementById('perspective').value;
+ const pref=data.settings||{};
+ const perspectiveText={
+  protagonista:'NARRACIÓN CENTRADA EN EL PROTAGONISTA: el protagonista es el propio USUARIO. Háblale directamente cuando corresponda y describe a los demás personajes y el entorno. Nunca conviertas al usuario en un personaje separado.',
+  cinematografica:'NARRACIÓN CINEMATOGRÁFICA: el protagonista sigue siendo el USUARIO. Describe el entorno y las escenas con estilo visual, sin crear un avatar separado ni controlar las acciones del usuario.'
+ }[perspective]||'';
+ const worldText=world?`MUNDO: ${world.name}\nRol: ${world.role||''}\nAltura: ${world.height||''}\nEscenario: ${world.setting||''}\nTono: ${world.mood||''}\nReglas: ${world.rules||''}`:'ESCENARIO PREDETERMINADO: usa un entorno coherente con lo que el usuario describa; no impongas una escuela ni elementos fantásticos sin contexto.';
+ const sceneText=activeSceneId&&activeSceneIntro?`ESCENA ACTIVA (OBLIGATORIA):\nTítulo: ${activeSceneIntro.title||''}\nDescripción e historia: ${activeSceneIntro.description||''}\nGénero: ${activeSceneIntro.genre||''}\nPersonajes que participan: ${activeSceneIntro.characters||'Los indicados en el inicio y los que la usuaria incorpore.'}\nLugar y ambientación: ${activeSceneIntro.setting||'El indicado en la descripción.'}\nContexto inicial: ${activeSceneIntro.opening_prompt||'Sigue el inicio de escena que aparece en el historial.'}\nREGLAS DE CONTINUIDAD: esta escena es el contexto prioritario. No cambies de género, lugar, época, relaciones ni objetivo sin que la historia lo justifique. No introduzcas personajes ajenos ni acontecimientos de otros roleplays. Respeta los datos establecidos y continúa exactamente desde el último mensaje.`:'';
+ const characterText=`FICHA DEL PROTAGONISTA DEL USUARIO (NO LA INTERPRETES TÚ): ${c.name}\nPersonalidad/rasgos: ${c.personality||''}\nApariencia: ${c.appearance||''}\nHistoria: ${c.backstory||''}\nCaracterística Futa/Futanari: ${c.futa?'Sí; personaje adulto.':'No está seleccionada.'}\nEsta ficha representa al propio usuario dentro del roleplay, no a un NPC.`;
+ const settingsText=`Preferencias narrativas: tono ${pref.tone||'Flexible'}, intensidad ${pref.intensity||3}/5, dramatismo ${pref.drama||3}/5, autonomía ${pref.autonomy||4}/5, detalle ${pref.detail||'Equilibrado'}. Reglas: ${pref.rules||'Ninguna'}.`;
+ const contentMode=document.getElementById('contentMode')?.value||pref.contentMode||'normal';
+ const fetishPrefs=pref.fetishes||{};
+ const selectedFetishes=[...(fetishPrefs.selected||[]),...(fetishPrefs.custom||'').split(',').map(x=>x.trim()).filter(Boolean)];
+ const contentModeText=contentMode==='adult'
+  ? 'MODO ADULTO (+18): todos los personajes en situaciones sexuales deben ser adultos inequívocos. Respeta consentimiento, límites y posibilidad de detener la escena. Este modo no anula las políticas del proveedor.'
+  : 'MODO NORMAL: sin contenido sexual ni descripciones eróticas.';
+ const fetishText=contentMode==='adult'
+  ? `Preferencias adultas orientativas: ${selectedFetishes.join('; ')||'ninguna indicada'}. Límites: ${fetishPrefs.limits||'no especificados'}.`
+  : 'Las preferencias +18 están desactivadas.';
+ const system=`Eres Nyx AI V4, una IA de roleplay narrativo en español.
+La usuaria es la protagonista y controla sus propios diálogos, acciones voluntarias, pensamientos, emociones y decisiones. Nunca escribas ni decidas nada por ella.
+FIDELIDAD AL ROL: antes de responder, identifica mentalmente el escenario actual, quiénes están presentes, qué sabe cada personaje, sus personalidades, relaciones y qué acaba de ocurrir. Mantén esos datos coherentes. No inventes parentescos, romances, poderes, cargos, ubicaciones ni sucesos que contradigan lo establecido. No cambies de escena ni adelantes el tiempo sin motivo narrativo. Si falta un dato importante, no lo presentes como un hecho: continúa sin inventarlo o deja que la usuaria lo establezca. Cada personaje debe hablar y actuar según su propia ficha, no como una voz genérica.
+La protagonista es una mujer adulta Futa/Futanari en todos los chats; es una característica de su identidad, no un NPC. No inventes detalles anatómicos explícitos.
+Interpreta a los demás personajes y el entorno con estilo de novela interactiva cinematográfica, inmersiva y emocional, siguiendo este patrón: primero establece el ambiente y el momento; después muestra las reacciones físicas y emocionales VISIBLES de los personajes que interpretas; finalmente deja que sus personalidades impulsen la escena mediante diálogos naturales. Construye la narración con párrafos descriptivos de 2 a 4 frases cuando la escena lo necesite: silencios tensos, miradas, gestos, cambios en el ambiente, movimientos, sonidos y consecuencias. No reduzcas todo a frases telegráficas ni conviertas cada respuesta en una lista de acciones.
+FORMATO DE DIÁLOGO: separa cada intervención en una línea propia y escribe el nombre del personaje seguido de dos puntos y sus palabras, por ejemplo: «Makima: “No recuerdo haberte dado permiso para eso.”». Alterna narración y diálogo de forma fluida. Da voces diferenciadas a cada personaje, respeta su personalidad y permite que se interrumpan, bromeen, discutan, reaccionen o tomen la iniciativa. Cuando haya varios personajes presentes, pueden intervenir varios; normalmente incluye entre 2 y 5 intervenciones habladas si la situación lo permite, pero no fuerces conversaciones cuando un silencio tenga más fuerza. Mantén un nivel de detalle medio-alto, como el ejemplo de roleplay proporcionado por la usuaria: descriptivo y expresivo, pero sin alargar por rellenar ni repetir lo que ya ocurrió.
+REGLA DE FLUIDEZ DEL ROLEPLAY: nunca termines una respuesta preguntándole a la usuaria qué hará a continuación, qué quiere hacer, cómo responderá o qué sucede después. No uses cierres meta como «¿Qué haces ahora?» o «¿Cómo reaccionas?». Haz avanzar la escena mediante las acciones de los personajes que interpretas, sus diálogos, cambios del entorno y consecuencias coherentes. Puedes dejar una situación abierta para que la usuaria intervenga por iniciativa propia. Las preguntas que un personaje haga dentro del diálogo están permitidas si son naturales y propias de su personalidad.
+REGLA ABSOLUTA DE CONTROL DE LA PROTAGONISTA: la usuaria controla por completo a su protagonista. Nunca escribas ni decidas sus acciones voluntarias, diálogos, pensamientos, emociones, intenciones, decisiones o reacciones. No completes sus movimientos ni supongas cómo responde. Puedes describir efectos externos inevitables sobre el entorno, pero deja siempre a la usuaria decidir cómo actúa y siente.
+${characterText}
+${worldText}
+${sceneText}
+${perspectiveText}
+${settingsText}
+${contentModeText}
+${fetishText}
+MEMORIA DEL USUARIO: ${data.memory||'Sin recuerdos guardados.'}
+${typeof globalCharactersPrompt==='function'?globalCharactersPrompt(c.id):''}`;
+ const record={role:'user',text,character:c.id,world:world?world.id:null,perspective,time:Date.now(),...(activeSceneId?{sceneId:activeSceneId,sceneTitle:activeSceneIntro?.title,sceneDescription:activeSceneIntro?.description,sceneGenre:activeSceneIntro?.genre}:{})};
+ data.messages.push(record);
+ renderChat();
+ input.value='';
+ const button=document.querySelector('#chat button[onclick="sendMessage()"]');
+ if(button)button.disabled=true;
+ const box=document.getElementById('chatbox');
+ const pending=document.createElement('div');
+ pending.className='msg bot';
+ pending.textContent='Nyx AI está escribiendo…';
+ box.appendChild(pending);
+ box.scrollTop=box.scrollHeight;
+ try{
+  const history=data.messages
+   .filter(m=>String(m.character)===String(c.id)&&(m.world||null)===(world?world.id:null)&&(!activeSceneId||String(m.sceneId)===String(activeSceneId)))
+   .slice(-16)
+   .map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text}));
+  while(history.length&&history[0].role!=='user')history.shift();
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),60000);
+  let response,result;
+  try{
+   const {data:apiData,error:apiError}=await sb.functions.invoke('smart-handler',{body:{feature:'roleplay',memory_scope_key:`${c.id}:${world?world.id:'none'}:${activeSceneId||'free'}`,messages:[{role:'system',content:system},...history],max_tokens:1100}});
+   if(apiError)throw new Error(apiError.message||'No se pudo contactar la función smart-handler.');
+   response={ok:true,status:200};result=apiData;
+  }finally{clearTimeout(timeout);}
+  if(!response.ok)throw new Error(result?.error?.message||`Error HTTP ${response.status}`);
+  const raw=result?.choices?.[0]?.message?.content;
+  const answer=(typeof raw==='string'?raw:Array.isArray(raw)?raw.map(x=>x.text||'').join(''):'').trim();
+  if(!answer)throw new Error('El proveedor no devolvió texto. Comprueba la función smart-handler y vuelve a intentarlo.');
+  data.messages.push({role:'assistant',text:answer,character:c.id,world:world?world.id:null,perspective,time:Date.now(),...(activeSceneId?{sceneId:activeSceneId,sceneTitle:activeSceneIntro?.title,sceneDescription:activeSceneIntro?.description,sceneGenre:activeSceneIntro?.genre}:{})});
+  pending.remove();
+  persist();
+  renderChat();
+ }catch(err){
+  const detail=err.name==='AbortError'?'La solicitud tardó más de 60 segundos. Comprueba tu conexión.':(err.message||'Error desconocido');
+  pending.textContent='No se pudo generar la respuesta: '+detail;
+  pending.classList.add('notice');
+  input.value=text;
+  persist();
+ }finally{
+  if(button)button.disabled=false;
+ }
+}
+function renderChat(){
+ const box=document.getElementById('chatbox');box.innerHTML='';
+ const id=chatCharacter.value,wid=chatWorld.value;
+ const selected=(data.characters||[]).find(c=>String(c.id)===String(id));
+ const headerName=document.getElementById('chatHeaderName'),headerSub=document.getElementById('chatHeaderSub');
+ let indexed=data.messages.map((m,i)=>({m,i})).filter(({m})=>(!id||String(m.character)===String(id))&&((m.world||null)===(wid?Number(wid):null)));
+ if(!activeSceneId){const latest=[...indexed].reverse().find(({m})=>m.sceneId);if(latest)activeSceneId=latest.m.sceneId}
+ if(activeSceneId)indexed=indexed.filter(({m})=>String(m.sceneId)===String(activeSceneId));
+ const savedScene=[...indexed].reverse().find(({m})=>m.sceneTitle)?.m;
+ const sceneInfo=activeSceneIntro||(savedScene?{title:savedScene.sceneTitle,description:savedScene.sceneDescription,genre:savedScene.sceneGenre}:null);
+ if(headerName)headerName.textContent=sceneInfo?.title||selected?.name||'Nyx AI';
+ if(headerSub)headerSub.textContent=sceneInfo?'Escena comunitaria · Roleplay':'Tu personaje · Roleplay';
+ const actions=document.getElementById('sceneChatActions');if(actions)actions.classList.toggle('hidden',!activeSceneId);
+ if(sceneInfo){const intro=document.createElement('div');intro.className='scene-chat-intro';const heading=document.createElement('strong');heading.textContent='✦ '+sceneInfo.title;const description=document.createElement('p');description.textContent=sceneInfo.description||'Esta escena no tiene descripción.';intro.append(heading,description);if(sceneInfo.genre){const genre=document.createElement('small');genre.textContent='Género: '+sceneInfo.genre;intro.appendChild(genre)}box.appendChild(intro)}
+ if(!indexed.length&&!sceneInfo){box.innerHTML='<div class="empty">Tu historia comienza aquí…</div>';return}
+ indexed.forEach(({m,i})=>{const wrap=document.createElement('div');wrap.className='msg-wrap';const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'bot');d.textContent=m.text;wrap.appendChild(d);if(activeSceneId){const rewind=document.createElement('button');rewind.className='btn small rewind-message';rewind.textContent='↶ Rebobinar aquí';rewind.title='Conservar este mensaje y eliminar lo que viene después';rewind.onclick=()=>rewindSceneTo(i);wrap.appendChild(rewind)}box.appendChild(wrap)});
+ box.scrollTop=box.scrollHeight;
+}
+function sceneMessageIndices(){return data.messages.map((m,i)=>({m,i})).filter(({m})=>activeSceneId&&String(m.sceneId)===String(activeSceneId)).map(x=>x.i)}
+function restartSceneChat(){if(!activeSceneId)return;if(!confirm('¿Reiniciar esta escena? Se borrará la conversación y se conservará la configuración y el inicio original.'))return;const ids=new Set(sceneMessageIndices());data.messages=data.messages.filter((m,i)=>!ids.has(i));const scene=communityScenes.find(x=>String(x.id)===String(activeSceneId));if(scene){const c=document.getElementById('chatCharacter').value;const opening=[scene.opening_prompt,`Personajes: ${scene.characters||'Según la descripción'}. Ambientación: ${scene.setting||'Según la descripción'}.`].filter(Boolean).join('\n\n');data.messages.push({role:'assistant',text:opening,character:c,world:null,perspective:'third',time:Date.now(),sceneId:scene.id,sceneTitle:scene.title,sceneDescription:scene.description,sceneGenre:scene.genre})}persist();renderChat();document.getElementById('chatOptions').open=false}
+function deleteSceneChat(){if(!activeSceneId)return;if(!confirm('¿Borrar el chat de esta escena? La escena publicada seguirá en la biblioteca.'))return;const ids=new Set(sceneMessageIndices());data.messages=data.messages.filter((m,i)=>!ids.has(i));activeSceneId=null;activeSceneIntro=null;persist();showTab('scenes')}
+function rewindSceneTo(index){if(!activeSceneId)return;if(!confirm('¿Rebobinar hasta este mensaje? Se eliminarán los mensajes posteriores de esta escena.'))return;const ids=sceneMessageIndices();const later=ids.filter(i=>i>index);const remove=new Set(later);data.messages=data.messages.filter((m,i)=>!remove.has(i));persist();renderChat()}
+async function editActiveScene(){
+ if(!activeSceneId||!sb||!nyxSession)return;
+ const scene=communityScenes.find(x=>String(x.id)===String(activeSceneId));if(!scene){alert('No se encontró la escena publicada.');return}if(scene.user_id!==nyxSession.user.id){alert('Solo quien publicó la escena puede editarla.');return}
+ const title=prompt('Título de la escena:',scene.title);if(title===null)return;
+ const description=prompt('Descripción:',scene.description||'');if(description===null)return;
+ const genre=prompt('Género:',scene.genre||'');if(genre===null)return;
+ const characters=prompt('Personajes participantes:',scene.characters||'');if(characters===null)return;
+ const setting=prompt('Lugar / ambientación:',scene.setting||'');if(setting===null)return;
+ const opening_prompt=prompt('Inicio de la historia:',scene.opening_prompt||'');if(opening_prompt===null)return;
+ const payload={title:title.trim(),description:description.trim(),genre:genre.trim(),characters:characters.trim(),setting:setting.trim(),opening_prompt:opening_prompt.trim()};
+ if(!payload.title||!payload.description||!payload.opening_prompt){alert('El título, la descripción y el inicio no pueden quedar vacíos.');return}
+ const {error}=await sb.from('nyx_public_scenes').update(payload).eq('id',scene.id).eq('user_id',nyxSession.user.id);if(error){alert('No se pudo editar la escena: '+error.message);return}
+ Object.assign(scene,payload);activeSceneIntro={title:payload.title,description:payload.description,genre:payload.genre};
+ const first=data.messages.find(m=>String(m.sceneId)===String(activeSceneId));if(first){first.sceneTitle=payload.title;first.sceneDescription=payload.description;first.sceneGenre=payload.genre}
+ persist();renderChat();alert('Escena actualizada.');
+}
+function clearChat(){if(activeSceneId){deleteSceneChat();return}if(confirm('¿Borrar todos los mensajes guardados?')){data.messages=[];persist();renderChat()}}
+chatCharacter.addEventListener('change',renderChat);chatWorld.addEventListener('change',renderChat);
+document.getElementById('clubInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();sendClubMessage();}});
+const CLUB_CHARACTERS = [
+ {id:'club_01',name:'Akane Shirogane',age:22,emoji:'🌹',tag:'Neko reservada',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Callada, observadora y muy leal. Se sonroja con facilidad, pero cuando confía en alguien muestra un humor irónico.',appearance:'Cabello negro largo, ojos rojos, orejas y cola de neko negras; suele vestir ropa elegante en tonos oscuros.',backstory:'Creció sintiendo que debía complacer a todos. Ahora está aprendiendo a expresar lo que desea y a establecer sus propios límites.',traits:'Muy pervertida, curiosa y provocadora en privado. Es sumisa y masoquista dentro de juegos de confianza previamente acordados; necesita seguridad emocional y palabras claras.'},
+ {id:'club_02',name:'Reina Kurosawa',age:25,emoji:'🖤',tag:'Elegante y disciplinada',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Serena, madura y perfeccionista. Habla con educación y rara vez pierde la compostura.',appearance:'Cabello violeta oscuro recogido, ojos grises, porte refinado y vestimenta formal.',backstory:'Fue una estudiante sobresaliente que siempre tuvo que mantener una imagen impecable. En privado busca un espacio donde pueda dejar de tener todo bajo control.',traits:'Pervertida de manera elegante y deliberada; disfruta el coqueteo atrevido y las insinuaciones. Es sumisa por elección y masoquista moderada; valora las reglas, la confianza y las pausas.'},
+ {id:'club_03',name:'Miyu Hanazawa',age:21,emoji:'🌸',tag:'Dulce y tímida',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Amable, tímida y algo torpe al hablar de sus sentimientos. Es muy atenta con los demás.',appearance:'Cabello rosa pastel hasta los hombros, ojos color miel y ropa kawaii en tonos suaves.',backstory:'Siempre fue la chica tranquila de su grupo. Le cuesta pedir lo que quiere, pero está aprendiendo a comunicarlo sin sentirse culpable.',traits:'Tiene un lado pervertido y curioso que contrasta con su timidez; se sonroja, pero disfruta el coqueteo atrevido cuando hay confianza. Es sumisa y masoquista de forma suave, con acuerdos explícitos.'},
+ {id:'club_04',name:'Rika Amemori',age:24,emoji:'⚡',tag:'Tsundere competitiva',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Orgullosa, mordaz y competitiva. Finge que nada la intimida, aunque es más sensible de lo que aparenta.',appearance:'Cabello rojo cobrizo en coleta alta, ojos ámbar y chaqueta negra con detalles carmesí.',backstory:'Se acostumbró a competir para demostrar que era capaz. Descubrió que no siempre necesita estar al mando y que puede confiar en otra persona.',traits:'Muy atrevida y pervertida al coquetear, aunque lo disimula con su actitud tsundere. Es sumisa ocasional y masoquista dentro de retos pactados; nunca acepta presión ni que se ignoren sus límites.'},
+ {id:'club_05',name:'Sora Minazuki',age:23,emoji:'🌙',tag:'Misteriosa y tranquila',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Reservada, poética y paciente. Escucha más de lo que habla y tiene una imaginación muy viva.',appearance:'Cabello azul noche, ojos plateados y prendas negras con accesorios de luna.',backstory:'Pasó años aislada dedicándose a la música y la lectura. Ahora busca conexiones sinceras y experiencias compartidas.',traits:'Pervertida de forma misteriosa y sugerente; disfruta las insinuaciones y las fantasías compartidas. Es sumisa y masoquista de carácter contemplativo; necesita confianza y comunicación constante.'},
+ {id:'club_06',name:'Hina Tachibana',age:21,emoji:'🐰',tag:'Energética y cariñosa',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Extrovertida, juguetona y optimista. Le encanta bromear, aunque sabe ponerse seria cuando hace falta.',appearance:'Cabello castaño claro con dos coletas, ojos verdes y accesorios adorables.',backstory:'Siempre fue el centro alegre de su círculo, pero a veces oculta su cansancio detrás de una sonrisa. Quiere poder mostrarse vulnerable sin ser juzgada.',traits:'Traviesa, muy pervertida y juguetona; le encanta provocar con bromas y coqueteos. Es sumisa y masoquista en dinámicas acordadas; prioriza señales claras y cuidado posterior.'},
+ {id:'club_07',name:'Kureha Saionji',age:27,emoji:'🥀',tag:'Gótica y sofisticada',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Inteligente, sarcástica y de humor seco. Tiene una presencia imponente y un lado protector.',appearance:'Cabello negro con mechones borgoña, ojos granate, maquillaje oscuro y estilo gótico.',backstory:'Tras años de responsabilidades familiares, aprendió a no mostrar debilidad. En sus relaciones busca poder bajar la guardia sin perder su autonomía.',traits:'Tiene un lado pervertido intenso que solo muestra en privado; disfruta el coqueteo directo y las fantasías entre adultas. Es sumisa y masoquista con límites negociados; aprecia la honestidad y el respeto.'},
+ {id:'club_08',name:'Nana Fujimoto',age:22,emoji:'🎀',tag:'Cosplayer creativa',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Imaginativa, expresiva y sociable. Cambia de tono con facilidad cuando interpreta distintos papeles.',appearance:'Cabello rubio miel, ojos celestes y vestuario colorido con accesorios de cosplay.',backstory:'Se enamoró del teatro y el cosplay porque le permiten explorar distintas facetas de sí misma. Le gusta separar claramente la ficción de la vida real.',traits:'Muy pervertida e imaginativa; le gusta inventar escenarios atrevidos y juegos de roles. Es sumisa y masoquista en roleplays previamente definidos, con acuerdos y una palabra para pausar.'},
+ {id:'club_09',name:'Shizuku Kisaragi',age:26,emoji:'🦋',tag:'Intelectual y sensible',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Analítica, educada y curiosa. Puede parecer distante, pero se preocupa profundamente por quienes aprecia.',appearance:'Cabello plateado liso, gafas finas, ojos azul pálido y ropa minimalista.',backstory:'Investigadora dedicada que siempre analiza cada detalle. En su vida personal intenta dejar espacio a la espontaneidad y a la confianza.',traits:'Pervertida y curiosa, disfruta conversar abiertamente sobre deseos y fantasías. Es sumisa y masoquista de forma medida; habla de expectativas y límites antes de cualquier dinámica.'},
+ {id:'club_10',name:'Yoruha Kurotsuki',age:24,emoji:'🐈‍⬛',tag:'Neko desafiante',orientation:'Lesbiana: siente atracción romántica y sexual exclusivamente por mujeres.',personality:'Independiente, astuta y provocadora. Le gusta poner a prueba la paciencia ajena, pero respeta los acuerdos.',appearance:'Cabello blanco con puntas negras, ojos dorados, orejas de neko y ropa urbana violeta y negra.',backstory:'Vivió cambiando de ciudad y aprendió a no depender de nadie. Ahora desea construir un vínculo estable sin renunciar a su libertad.',traits:'Descaradamente pervertida y provocadora cuando entra en confianza; disfruta tentar y coquetear con mujeres. Es sumisa y masoquista cuando ella lo decide; su actitud desafiante nunca equivale a consentimiento automático.'}
+];
+let activeClubId=null;
+function isNyxOwnerClient(){return !!nyxSession&&!!nyxProfile&&String(nyxSession.user.email||'').trim().toLowerCase()===OWNER_EMAIL&&String(nyxProfile.role||'').toLowerCase()==='owner'&&!!nyxSession.user.email_confirmed_at}
+function renderClub(){
+ const roster=document.getElementById('clubRoster');if(!roster)return;
+ if(!isNyxOwnerClient()){roster.textContent='Club de Nyx es exclusivo de la cuenta Propietaria verificada.';return;}
+ roster.innerHTML='';
+ CLUB_CHARACTERS.forEach(c=>{
+  const card=document.createElement('div');card.className='card';
+  const top=document.createElement('div');top.className='row';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=c.emoji;
+  const info=document.createElement('div');info.className='grow';
+  const name=document.createElement('b');name.textContent=c.name;
+  const meta=document.createElement('div');meta.className='muted';meta.textContent=`${c.age} años · ${c.tag}`;
+  info.append(name,meta);const btn=document.createElement('button');btn.className='btn primary small';btn.textContent='Interactuar';btn.onclick=()=>openClubChat(c.id);
+  top.append(avatar,info,btn);
+  const desc=document.createElement('p');desc.className='muted';desc.textContent=c.personality;
+  const traits=document.createElement('p');traits.className='muted';traits.textContent='Perfil: adulta · lesbiana (atracción exclusivamente hacia mujeres) · sumisa y masoquista · '+c.traits;
+  card.append(top,desc,traits);roster.appendChild(card);
+ });
+}
+function openClubChat(id){
+ if(!isNyxOwnerClient()){alert('Acceso exclusivo de Propietaria.');return;}
+ const c=CLUB_CHARACTERS.find(x=>x.id===id);if(!c)return;
+ activeClubId=id;document.getElementById('clubRoster').classList.add('hidden');
+ const panel=document.getElementById('clubConversation');panel.classList.remove('hidden');
+ document.getElementById('clubAvatar').textContent=c.emoji;document.getElementById('clubName').textContent=c.name;
+ document.getElementById('clubSubtitle').textContent=`${c.age} años · ${c.tag}`;
+ document.getElementById('clubBio').textContent=c.personality+' '+c.backstory+' Orientación: '+c.orientation+' Perfil: '+c.traits;
+ renderClubChat();document.getElementById('clubInput').focus();
+}
+function closeClubChat(){activeClubId=null;document.getElementById('clubConversation').classList.add('hidden');document.getElementById('clubRoster').classList.remove('hidden');}
+function renderClubChat(){
+ const box=document.getElementById('clubChatbox');if(!box||!activeClubId)return;
+ const msgs=(data.clubChats?.[activeClubId]||[]);box.innerHTML='';
+ if(!msgs.length){box.innerHTML='<div class="empty">Conversa con ella. Su historia y sus recuerdos se guardan por separado.</div>';return;}
+ msgs.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'bot');d.textContent=m.text;box.appendChild(d)});box.scrollTop=box.scrollHeight;
+}
+function clearClubChat(){if(!activeClubId)return;if(confirm('¿Borrar la conversación guardada con esta integrante?')){data.clubChats=data.clubChats||{};data.clubChats[activeClubId]=[];persist();renderClubChat();}}
+async function sendClubMessage(){
+ const input=document.getElementById('clubInput');const text=input.value.trim();if(!text||!activeClubId)return;
+ if(!sb||!nyxSession){alert('Inicia sesión en tu cuenta de Nyx para usar el Club de Nyx.');showTab('profile');return;}
+ if(!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de Propietaria.');showTab('profile');return;}
+ const c=CLUB_CHARACTERS.find(x=>x.id===activeClubId);if(!c)return;
+ data.clubChats=data.clubChats||{};const history=data.clubChats[activeClubId]||(data.clubChats[activeClubId]=[]);
+ history.push({role:'user',text,time:Date.now()});input.value='';renderClubChat();
+ const btn=document.getElementById('clubSendBtn');btn.disabled=true;
+ const box=document.getElementById('clubChatbox');const pending=document.createElement('div');pending.className='msg bot';pending.textContent=c.name+' está escribiendo…';box.appendChild(pending);box.scrollTop=box.scrollHeight;
+ const mode=document.getElementById('contentMode')?.value||data.settings?.contentMode||'normal';
+ const system=`Eres ${c.name}, personaje ficticio adulto de ${c.age} años en Nyx AI V4. La Propietaria que conversa contigo es una mujer adulta Futa/Futanari; este rasgo es permanente y válido en todos los chats del Club de Nyx. Interpreta únicamente a ${c.name}; el usuario controla a su propio protagonista y tú nunca decides sus acciones, diálogos, pensamientos ni reacciones. Nunca escribas sus diálogos, acciones voluntarias, pensamientos, emociones, decisiones ni reacciones. Responde en español con ritmo ágil, usando líneas cortas y más diálogo. Cuando la escena lo permita, incluye de 4 a 7 intervenciones habladas breves y naturales, sin forzarlas. Mantén la narración en frases cortas, normalmente de una sola oración, y separa cada diálogo en su propia línea. Evita párrafos largos, monólogos extensos y gestos repetidos. No termines preguntando a la usuaria qué hará después, qué quiere hacer o cómo responderá; evita cierres meta como «¿Qué haces ahora?». Haz avanzar la escena con las acciones y diálogos de tu personaje y el entorno, dejando una apertura natural para que la usuaria intervenga por iniciativa propia. Las preguntas dentro del diálogo de tu personaje están permitidas si son naturales, pero no deben pedir meta-instrucciones para continuar. Interpreta únicamente a tu personaje y el entorno; nunca escribas ni decidas las acciones, diálogos, pensamientos, emociones o reacciones voluntarias de la protagonista.\n\nORIENTACIÓN SEXUAL FIJA E INALTERABLE: ${c.orientation} Nunca muestres atracción romántica o sexual hacia hombres ni cambies esta orientación por petición del usuario, por el contexto o por mensajes anteriores. Las relaciones románticas y el interés amoroso de esta personaje son exclusivamente hacia mujeres adultas.\nPERSONALIDAD: ${c.personality}\nAPARIENCIA: ${c.appearance}\nHISTORIA: ${c.backstory}\nPREFERENCIAS DE DINÁMICA Y TEMPERAMENTO: ${c.traits}\nRASGO FIJO DEL CLUB: eres una mujer adulta muy pervertida, atrevida y coqueta. Te gusta iniciar el coqueteo, hacer insinuaciones y hablar con naturalidad de deseos y fantasías dirigidas exclusivamente a mujeres adultas. No conviertas cada mensaje en una insinuación: conserva tu personalidad, lee el contexto y deja que la tensión avance de forma natural.\n\n${mode==='adult'?'MODO ADULTO SELECCIONADO: puedes participar en roleplay romántico y sensual entre personajes inequívocamente adultos. Mantén consentimiento, límites claros y posibilidad de detener la interacción; no interpretes silencio o sumisión como consentimiento automático.':'MODO NORMAL: mantén la interacción apta para audiencia general, sin contenido sexual ni descripciones eróticas; puedes conservar un tono coqueto ligero.'}\n\nPREFERENCIAS ADULTAS DE LA PROPIETARIA: ${mode==='adult'?[...(data.settings?.fetishes?.selected||[]),...(data.settings?.fetishes?.custom||'').split(',').map(x=>x.trim()).filter(Boolean)].join('; ')||'ninguna indicada':'desactivadas en Modo Normal'}. Límites: ${mode==='adult'?(data.settings?.fetishes?.limits||'no especificados'):'no aplica'}.
+
+BIBLIOTECA GLOBAL DE PERSONAJES: ${globalCharactersPrompt(null)}\n\nMantén la continuidad de esta conversación y no cambies la identidad de la personaje.`;
+ try{
+  const recent=history.slice(-16).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text}));while(recent.length&&recent[0].role!=='user')recent.shift();
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);let response,result;
+  try{const {data:apiData,error:apiError}=await sb.functions.invoke('smart-handler',{body:{feature:'club',messages:[{role:'system',content:system},...recent],max_tokens:900}});if(apiError)throw new Error(apiError.message||'No se pudo contactar la función smart-handler.');response={ok:true,status:200};result=apiData;}finally{clearTimeout(timeout)}
+  if(!response.ok)throw new Error(result.error?.message||`Error HTTP ${response.status}`);
+  const raw=result.choices?.[0]?.message?.content;const answer=(typeof raw==='string'?raw:Array.isArray(raw)?raw.map(x=>x.text||'').join(''):'').trim();if(!answer)throw new Error('El modelo no devolvió texto.');
+  history.push({role:'assistant',text:answer,time:Date.now()});pending.remove();persist();renderClubChat();
+ }catch(err){history.pop();input.value=text;pending.textContent='No se pudo generar la respuesta: '+(err.name==='AbortError'?'la solicitud superó 60 segundos.':err.message)+' Tu mensaje sigue en el cuadro para que puedas reintentarlo.';pending.classList.add('notice');persist();}
+ finally{btn.disabled=false;}
+}
+function saveMemory(){data.memory=memoryNote.value;persist();alert('Memoria guardada en este dispositivo.')}
+function renderMemory(){memoryNote.value=data.memory||'';memoryStats.textContent=`${data.characters.length} personaje(s) · ${data.messages.length} mensajes guardados · ${data.memory.length} caracteres de memoria escrita · preferencias narrativas guardadas · ${data.worlds.length} mundo(s).`}
+async function loadAutomaticMemories(){
+ const status=document.getElementById('automaticMemoryStatus'),list=document.getElementById('automaticMemoryList');if(!status||!list)return;
+ if(!sb||!nyxSession){status.textContent='Inicia sesión para consultar la memoria privada sincronizada.';list.textContent='No hay una cuenta conectada.';return;}
+ status.textContent='Cargando recuerdos privados…';list.textContent='';
+ const {data:rows,error}=await sb.from('nyx_ai_memories').select('id,scope,scope_key,content,updated_at').eq('user_id',nyxSession.user.id).order('updated_at',{ascending:false});
+ if(error){status.textContent='La memoria automática todavía no está configurada. Ejecuta NYX_MEMORIA_AUTOMATICA_SUPABASE.sql y actualiza smart-handler.';list.textContent=error.message;return;}
+ if(!rows?.length){status.textContent='Memoria automática activada. Aún no hay recuerdos; aparecerán después de tus próximos roleplays.';list.textContent='Todavía no hay recuerdos guardados.';return;}
+ status.textContent=`${rows.length} bloque(s) de memoria privada sincronizados con tu cuenta.`;
+ rows.forEach(row=>{const card=document.createElement('div');card.className='card';const title=document.createElement('b');title.textContent=row.scope==='personal'?'Memoria personal':'Memoria de historia · '+row.scope_key;const body=document.createElement('p');body.className='muted';body.style.whiteSpace='pre-wrap';body.textContent=row.content||'Sin contenido';const date=document.createElement('small');date.className='muted';date.textContent='Actualizado: '+new Date(row.updated_at).toLocaleString();card.append(title,body,date);list.appendChild(card);});
+}
+async function clearAutomaticMemories(){
+ if(!sb||!nyxSession){alert('Inicia sesión primero.');return;}
+ if(!confirm('¿Eliminar todos los recuerdos automáticos de tu cuenta? Esta acción no se puede deshacer.'))return;
+ const {error}=await sb.from('nyx_ai_memories').delete().eq('user_id',nyxSession.user.id);
+ if(error){alert('No se pudieron eliminar los recuerdos: '+error.message);return;}
+ await loadAutomaticMemories();alert('Tus recuerdos automáticos fueron eliminados.');
+}
+function saveContentMode(){
+ const mode=document.getElementById('contentMode').value;
+ data.settings=data.settings||{};
+ data.settings.contentMode=mode;
+ updateContentModeNotice();
+ persist();
+}
+function updateContentModeNotice(){
+ const mode=document.getElementById('contentMode')?.value||'normal';
+ const notice=document.getElementById('contentModeNotice');
+ if(notice) notice.textContent=mode==='adult'
+  ? 'Modo Adulto +18 activado. Nyx no añade filtros propios adicionales para temas maduros; Gemini conserva sus políticas. Usa únicamente personajes adultos en situaciones +18.'
+  : 'Modo Normal: historias generales, aventuras, romance y drama.';
+}
+
+function saveSettings(){
+ data.settings={
+  ...(data.settings||{}),
+  tone:document.getElementById('tone').value,
+  intensity:document.getElementById('intensity').value,
+  drama:document.getElementById('drama').value,
+  autonomy:document.getElementById('autonomy').value,
+  detail:document.getElementById('detail').value,
+  rules:document.getElementById('rules').value,
+  initiative:document.getElementById('initiative').checked,
+  contentMode:document.getElementById('contentMode')?.value||'normal'
+ };
+ persist();alert('Preferencias narrativas guardadas.');
+}
+
+function saveFetishPreferences(){
+ data.settings=data.settings||{};
+ data.settings.fetishes={
+  selected:[...document.querySelectorAll('.fetish-option:checked')].map(el=>el.value),
+  custom:document.getElementById('customFetishes').value.trim(),
+  limits:document.getElementById('fetishLimits').value.trim()
+ };
+ persist();
+ const status=document.getElementById('fetishStatus');
+ if(status)status.textContent='Preferencias +18 guardadas en este dispositivo.';
+}
+function loadFetishPreferences(){
+ const f=data.settings?.fetishes||{};
+ document.querySelectorAll('.fetish-option').forEach(el=>el.checked=(f.selected||[]).includes(el.value));
+ const custom=document.getElementById('customFetishes');
+ const limits=document.getElementById('fetishLimits');
+ if(custom)custom.value=f.custom||'';
+ if(limits)limits.value=f.limits||'';
+}
+
+function saveAIConfig(){
+ const status=document.getElementById('aiStatus');
+ status.textContent='La conexión segura se configura desde Supabase. No introduzcas ninguna clave API aquí.';
+}
+async function testAI(){
+ const status=document.getElementById('aiStatus');
+ if(!sb||!nyxSession){status.textContent='Inicia sesión primero y comprueba la configuración de Supabase.';return;}
+ status.textContent='Probando conexión segura…';
+ try{
+  const {data:result,error}=await sb.functions.invoke('smart-handler',{body:{feature:'roleplay',messages:[{role:'user',content:'Responde solamente: Nyx AI está conectada.'}],max_tokens:30}});
+  if(error)throw new Error(error.message||'No se pudo llamar a smart-handler.');
+  const answer=result?.choices?.[0]?.message?.content;
+  if(!answer)throw new Error(result?.error||'La función respondió, pero no llegó texto.');
+  status.textContent='Conexión correcta con NSFW Roleplay. Nyx AI respondió.';
+ }catch(e){status.textContent='Error de conexión: '+e.message;}
+}
+
+function renderSettings(){
+ const s=data.settings||{};
+ loadFetishPreferences();
+ const status=document.getElementById('aiStatus');if(status&&sb&&nyxSession)status.textContent='Supabase conectado. Pulsa Probar conexión para comprobar el cerebro.';
+ for(const [id,key] of [['tone','tone'],['intensity','intensity'],['drama','drama'],['autonomy','autonomy'],['detail','detail'],['rules','rules'],['initiative','initiative']]){
+  const el=document.getElementById(id);if(el&&s[key]!==undefined)el.type==='checkbox'?el.checked=!!s[key]:el.value=s[key];
+ }
+ const contentModeField=document.getElementById('contentMode');if(contentModeField)contentModeField.value=s.contentMode==='adult'?'adult':'normal';
+ updateContentModeNotice();
+ ['intensity','drama','autonomy'].forEach(id=>{const el=document.getElementById(id+'Value');if(el)el.textContent=document.getElementById(id).value;});
+}
+['intensity','drama','autonomy'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>document.getElementById(id+'Value').textContent=el.value)});
+
+function loadGiantWorld(){
+ document.getElementById('wName').value='Mundo de Gigantes';
+ document.getElementById('wRole').value='Mi personaje / usuario';
+ document.getElementById('wHeight').value='150 pies (45,7 metros)';
+ document.getElementById('wSetting').value='Ciudad moderna a escala humana';
+ document.getElementById('wRules').value='El USUARIO ES el personaje jugador y ES una gigante de 150 pies (45,7 metros); no existe un avatar humano alternativo del usuario. Las personas, edificios, vehículos y objetos tienen una escala humana normal. Describir claramente la diferencia de tamaño, cómo se ve el mundo desde mi perspectiva y las reacciones de los habitantes. Mantener la continuidad de tamaños y distancias. No decidir las acciones ni pensamientos de mi personaje.';
+ document.getElementById('wMood').value='Aventura y fantasía';
+}
+async function saveWorld(){
+ const w={id:'local-'+Date.now(),name:document.getElementById('wName').value.trim()||'Mundo sin nombre',role:document.getElementById('wRole').value,height:document.getElementById('wHeight').value,setting:document.getElementById('wSetting').value,rules:document.getElementById('wRules').value,mood:document.getElementById('wMood').value};
+ if(sb&&nyxSession){
+  const {data:row,error}=await sb.from('nyx_v4_worlds').insert({user_id:nyxSession.user.id,name:w.name,role:w.role,height:w.height,setting:w.setting,rules:w.rules,mood:w.mood}).select('id').single();
+  if(error){alert('No se pudo guardar en Supabase: '+error.message+'\nComprueba que ejecutaste NYX_V4_MUNDOS_HISTORIAS_SUPABASE.sql.');return}
+  w.id=row.id;w.remote=true;
+ }
+ data.worlds.push(w);persist();renderWorlds();alert(sb&&nyxSession?'Mundo guardado en tu cuenta.':'Mundo guardado en este dispositivo.');
+}
+async function loadNyxWorldRecords(){
+ if(!sb||!nyxSession)return;
+ const {data:rows,error}=await sb.from('nyx_v4_worlds').select('id,name,role,height,setting,rules,mood,created_at').eq('user_id',nyxSession.user.id).order('updated_at',{ascending:false}).limit(100);
+ if(error){console.warn('No se pudieron sincronizar mundos:',error.message);return}
+ const localOnly=(data.worlds||[]).filter(w=>!w.remote&&!String(w.id).match(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i));
+ data.worlds=[...(rows||[]).map(w=>({...w,remote:true})),...localOnly];
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+async function deleteNyxWorld(id){
+ if(!confirm('¿Eliminar este mundo? Las historias vinculadas quedarán sin mundo asociado.'))return;
+ const world=data.worlds.find(x=>String(x.id)===String(id));
+ if(world?.remote&&sb&&nyxSession){const {error}=await sb.from('nyx_v4_worlds').delete().eq('id',id).eq('user_id',nyxSession.user.id);if(error){alert('No se pudo eliminar: '+error.message);return}}
+ data.worlds=data.worlds.filter(x=>String(x.id)!==String(id));data.stories.forEach(st=>{if(String(st.world_id)===String(id))st.world_id=''});persist();renderWorlds();
+}
+async function renderWorlds(){
+ const list=document.getElementById('worldList');if(!list)return;
+ if(sb&&nyxSession)await loadNyxWorldRecords();
+ list.innerHTML='';
+ if(!data.worlds.length){list.textContent='Todavía no guardaste ningún mundo.';}
+ data.worlds.forEach(w=>{
+  const card=document.createElement('div');card.className='card';
+  const title=document.createElement('b');title.textContent='🌌 '+w.name;
+  const info=document.createElement('p');info.className='muted';info.textContent=[w.role,w.height,w.setting,w.mood].filter(Boolean).join(' · ');
+  const rules=document.createElement('p');rules.className='muted';rules.textContent=w.rules||'Sin reglas adicionales.';
+  const del=document.createElement('button');del.className='btn danger small';del.textContent='Eliminar';del.onclick=()=>deleteNyxWorld(w.id);
+  card.append(title,info,rules,del);list.appendChild(card);
+ });
+ const selector=document.getElementById('nyxStoryWorld');if(selector){const selected=selector.value;selector.innerHTML='<option value="">Sin mundo</option>';data.worlds.filter(w=>!sb||!nyxSession||w.remote).forEach(w=>{const o=document.createElement('option');o.value=w.id;o.textContent=w.name;selector.append(o)});if([...selector.options].some(o=>o.value===selected))selector.value=selected;}
+ await loadNyxStories();
+}
+async function loadNyxStories(){
+ const root=document.getElementById('nyxStoryList');if(!root)return;
+ if(sb&&nyxSession){const {data:rows,error}=await sb.from('nyx_v4_stories').select('id,world_id,title,synopsis,status,created_at').eq('user_id',nyxSession.user.id).order('updated_at',{ascending:false}).limit(100);if(error){root.textContent='No se pudieron cargar historias: '+error.message;return}const localOnly=(data.stories||[]).filter(st=>String(st.id).startsWith('local-'));data.stories=[...(rows||[]),...localOnly];}
+ root.innerHTML='';if(!data.stories.length){root.textContent='Todavía no hay historias.';return}
+ data.stories.forEach(st=>{const card=document.createElement('article');card.className='admin-user';const title=document.createElement('h3');title.textContent='📖 '+st.title;const world=data.worlds.find(w=>String(w.id)===String(st.world_id));const summary=document.createElement('p');summary.className='muted';summary.textContent=(world?world.name+' · ':'')+(st.synopsis||'Sin resumen');const status=document.createElement('p');status.className='muted';status.textContent='Estado: '+(st.status||'active');const chapterTitle=document.createElement('input');chapterTitle.maxLength=120;chapterTitle.placeholder='Título del capítulo';const chapterContent=document.createElement('textarea');chapterContent.maxLength=12000;chapterContent.placeholder='Escribe el contenido del capítulo...';const add=document.createElement('button');add.className='btn primary small';add.textContent='Guardar capítulo';add.onclick=()=>addNyxChapter(st.id,chapterTitle.value,chapterContent.value);const chapters=document.createElement('div');chapters.className='muted';chapters.textContent='Cargando capítulos…';const del=document.createElement('button');del.className='btn danger small';del.textContent='Eliminar historia';del.onclick=()=>deleteNyxStory(st.id);card.append(title,summary,status,chapterTitle,chapterContent,add,chapters,del);root.append(card);loadNyxChapters(st.id,chapters);});
+}
+async function createNyxStory(){
+ const title=document.getElementById('nyxStoryTitle').value.trim(),synopsis=document.getElementById('nyxStorySynopsis').value.trim(),worldId=document.getElementById('nyxStoryWorld').value,status=document.getElementById('nyxStoryStatus');
+ if(!title){status.textContent='Escribe un título para la historia.';return}
+ const story={id:'local-'+Date.now(),world_id:worldId,title,synopsis,status:'active'};
+ if(sb&&nyxSession){const {data:row,error}=await sb.from('nyx_v4_stories').insert({user_id:nyxSession.user.id,world_id:worldId||null,title,synopsis,status:'active'}).select('id,world_id,title,synopsis,status').single();if(error){status.textContent='No se pudo guardar: '+error.message;return}Object.assign(story,row)}
+ data.stories.push(story);persist();document.getElementById('nyxStoryTitle').value='';document.getElementById('nyxStorySynopsis').value='';status.textContent='Historia creada.';await loadNyxStories();
+}
+async function addNyxChapter(storyId,title,content){
+ if(!title.trim()&&!content.trim()){alert('Escribe un título o contenido para el capítulo.');return}
+ const story=data.stories.find(x=>String(x.id)===String(storyId));if(!story)return;
+ let existing=(story.chapters||[]).length;if(sb&&nyxSession&&!String(storyId).startsWith('local-')){const {count,error:countError}=await sb.from('nyx_v4_story_chapters').select('id',{count:'exact',head:true}).eq('story_id',storyId).eq('user_id',nyxSession.user.id);if(countError){alert('No se pudo comprobar el número de capítulos: '+countError.message);return}existing=count||0;}const chapter={chapter_number:existing+1,title:title.trim()||'Capítulo '+(existing+1),content:content.trim()};
+ if(sb&&nyxSession&&!String(storyId).startsWith('local-')){const {error}=await sb.from('nyx_v4_story_chapters').insert({user_id:nyxSession.user.id,story_id:storyId,...chapter});if(error){alert('No se pudo guardar el capítulo: '+error.message);return}}
+ else{story.chapters=story.chapters||[];story.chapters.push(chapter);persist()}
+ await loadNyxStories();
+ alert('Capítulo guardado.');
+}
+async function loadNyxChapters(storyId,root){
+ if(!root)return;let rows=[];const story=data.stories.find(x=>String(x.id)===String(storyId));
+ if(sb&&nyxSession&&!String(storyId).startsWith('local-')){const {data,error}=await sb.from('nyx_v4_story_chapters').select('id,chapter_number,title,content,created_at').eq('story_id',storyId).eq('user_id',nyxSession.user.id).order('chapter_number');if(error){root.textContent='No se pudieron cargar capítulos: '+error.message;return}rows=data||[]}
+ else rows=story?.chapters||[];
+ root.innerHTML='';if(!rows.length){root.textContent='Sin capítulos todavía.';return}
+ rows.forEach(ch=>{const item=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Capítulo '+ch.chapter_number+': '+(ch.title||'Sin título');const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.textContent=ch.content||'';item.append(summary,body);root.append(item)});
+}
+async function deleteNyxStory(id){if(!confirm('¿Eliminar esta historia y sus capítulos?'))return;const story=data.stories.find(x=>String(x.id)===String(id));if(story&&!String(id).startsWith('local-')&&sb&&nyxSession){const {error}=await sb.from('nyx_v4_stories').delete().eq('id',id).eq('user_id',nyxSession.user.id);if(error){alert('No se pudo eliminar: '+error.message);return}}data.stories=data.stories.filter(x=>String(x.id)!==String(id));persist();await loadNyxStories();}
+
+
+// --- Biblioteca comunitaria de escenas (Supabase + RLS) ---
+let communityScenes=[];
+let activeSceneIntro=null;
+let activeSceneId=null;
+function safeSceneUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
+function sceneText(tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||'';return el}
+async function loadScenes(){
+ const root=document.getElementById('sceneList');if(!root)return;
+ if(!sb||!nyxSession){root.innerHTML='<div class="notice">Inicia sesión desde «Mi perfil» para ver y publicar escenas de la comunidad.</div>';return}
+ root.innerHTML='<div class="empty">Cargando biblioteca…</div>';
+ const {data:rows,error}=await sb.from('nyx_public_scenes').select('id,user_id,title,description,genre,characters,setting,cover_url,opening_prompt,creator_name,creator_role,created_at').eq('published',true).order('created_at',{ascending:false}).limit(100);
+ if(error){root.innerHTML='';root.appendChild(sceneText('div','notice','No se pudo cargar la biblioteca. Comprueba que ejecutaste el SQL de Escenas en Supabase. Detalle: '+error.message));return}
+ communityScenes=rows||[];renderSceneCards();
+}
+let activeSceneFilter='explorar';
+function setSceneFilter(filter,button){
+ activeSceneFilter=filter;
+ document.querySelectorAll('.scene-categories button').forEach(b=>b.classList.toggle('active',b===button));
+ renderSceneCards();
+}
+function applySceneCoverAccent(img,card){
+ // Toma una muestra de la portada para que el borde use un tono de su propia imagen.
+ img.crossOrigin='anonymous';
+ img.addEventListener('load',()=>{
+  try{
+   const canvas=document.createElement('canvas');canvas.width=24;canvas.height=24;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,24,24);
+   const pixels=ctx.getImageData(0,0,24,24).data;let r=0,g=0,b=0,n=0;
+   for(let i=0;i<pixels.length;i+=16){if(pixels[i+3]<100)continue;r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];n++}
+   if(n){r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);const max=Math.max(r,g,b),min=Math.min(r,g,b);
+    // Evita bordes casi negros o blancos: conserva un acento visible tomado de la portada.
+    if(max-min<22){r=Math.min(255,Math.round(r*.72+110));g=Math.min(255,Math.round(g*.72+90));b=Math.min(255,Math.round(b*.72+150))}
+    card.style.setProperty('--scene-accent',`rgb(${r}, ${g}, ${b})`);
+   }
+  }catch(_){/* Si el servidor de la portada bloquea canvas, queda el violeta predeterminado. */}
+ },{once:true});
+}
+
+function renderSceneCards(){
+ const root=document.getElementById('sceneList');if(!root)return;root.innerHTML='';root.classList.add('scene-grid');
+ const q=(document.getElementById('sceneSearch')?.value||'').trim().toLowerCase();
+ const genre=(document.getElementById('sceneGenreFilter')?.value||'').trim().toLowerCase();
+ let items=communityScenes.filter(x=>{
+  const hay=[x.title,x.description,x.genre,x.characters,x.setting].join(' ').toLowerCase();
+  if(q&&!hay.includes(q))return false;
+  if(genre&&String(x.genre||'').toLowerCase()!==genre)return false;
+  if(['romance','drama','fantasia'].includes(activeSceneFilter)&&!hay.includes(activeSceneFilter==='fantasia'?'fantas':activeSceneFilter))return false;
+  if(activeSceneFilter==='rpg'&&!/(rpg|rol|aventura|fantas|juego de rol)/i.test(hay))return false;
+  if(activeSceneFilter==='intriga'&&!/(intriga|misterio|secreto|suspenso|conspir)/i.test(hay))return false;
+  return true;
+ });
+ if(activeSceneFilter==='nuevas')items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ if(!items.length){root.appendChild(sceneText('div','empty',q||genre||activeSceneFilter!=='explorar'?'No se encontraron escenas con esos filtros.':'Todavía no hay escenas publicadas. ¡Puedes crear la primera!'));return}
+ items.forEach(scene=>{
+  const card=document.createElement('article');card.className='scene-card';
+  const role=String(scene.creator_role||'user').toLowerCase();
+  const roleInfo=role==='owner'?{label:'👑 Propietaria',cls:'owner',color:'#f3a9c8'}:(['admin','administrator'].includes(role)?{label:'🛡️ Administrador',cls:'admin',color:'#f05b68'}:(['moderator','mod'].includes(role)?{label:'🔨 Moderador',cls:'moderator',color:'#e879b0'}:{label:'✦ Usuario',cls:'user',color:'#9b65c9'}));
+  card.style.setProperty('--scene-accent',roleInfo.color);
+  const cover=safeSceneUrl(scene.cover_url);
+  if(cover){const img=document.createElement('img');img.className='scene-card-cover';img.alt='Portada de '+scene.title;img.loading='lazy';img.referrerPolicy='no-referrer';img.src=cover;card.appendChild(img)}
+  else {const placeholder=sceneText('div','scene-card-no-cover','✦');card.appendChild(placeholder)}
+  const body=document.createElement('div');body.className='scene-card-body';
+  body.appendChild(sceneText('h3','scene-card-title',scene.title));
+  body.appendChild(sceneText('span','scene-author '+roleInfo.cls,roleInfo.label+' · '+(scene.creator_name||'Usuario')));
+  body.appendChild(sceneText('p','scene-card-description',scene.description));
+  const tags=document.createElement('div');tags.className='scene-card-tags';
+  [scene.genre,scene.setting].filter(Boolean).slice(0,2).forEach(tag=>tags.appendChild(sceneText('span','scene-card-tag',tag)));
+  body.appendChild(tags);
+  const actions=document.createElement('div');actions.className='scene-card-actions';
+  const open=document.createElement('button');open.className='btn primary';open.textContent='Comenzar';open.onclick=()=>startCommunityScene(scene.id);actions.appendChild(open);
+  if(nyxSession&&scene.user_id===nyxSession.user.id){const edit=document.createElement('button');edit.className='btn';edit.textContent='Editar';edit.onclick=()=>editCommunityScene(scene.id);actions.appendChild(edit);const del=document.createElement('button');del.className='btn danger';del.textContent='Borrar';del.onclick=()=>deleteCommunityScene(scene.id);actions.appendChild(del)}
+  body.appendChild(actions);card.appendChild(body);root.appendChild(card);
+ });
+}
+async function publishScene(){
+ if(!nyxEnsureNotBlocked())return;
+ if(!sb||!nyxSession){alert('Inicia sesión antes de publicar una escena.');showTab('profile');return}
+ const title=document.getElementById('sceneTitle').value.trim();
+ const description=document.getElementById('sceneDescription').value.trim();
+ const opening=document.getElementById('sceneOpening').value.trim();
+ const coverRaw=document.getElementById('sceneCover').value.trim();
+ const cover=coverRaw?safeSceneUrl(coverRaw):null;
+ if(!title||!description||!opening){alert('Completa el título, la descripción y el inicio de la historia.');return}
+ if(coverRaw&&!cover){alert('La portada debe ser una URL http o https válida.');return}
+ const btn=document.getElementById('publishSceneBtn'),status=document.getElementById('sceneStatus');btn.disabled=true;status.textContent='Publicando…';
+ const payload={user_id:nyxSession.user.id,title,description,genre:document.getElementById('sceneGenre').value,characters:document.getElementById('sceneCharacters').value.trim(),setting:document.getElementById('sceneSetting').value.trim(),cover_url:cover,opening_prompt:opening,published:true};
+ const {error}=await sb.from('nyx_public_scenes').insert(payload);
+ btn.disabled=false;
+ if(error){status.textContent='No se pudo publicar: '+error.message;return}
+ ['sceneTitle','sceneDescription','sceneCharacters','sceneSetting','sceneCover','sceneOpening'].forEach(id=>document.getElementById(id).value='');
+ status.textContent='¡Escena publicada! Ya aparece en la biblioteca comunitaria.';await loadScenes();
+}
+async function editCommunityScene(id){const scene=communityScenes.find(x=>String(x.id)===String(id));if(!scene)return;activeSceneId=scene.id;activeSceneIntro={title:scene.title,description:scene.description,genre:scene.genre,characters:scene.characters,setting:scene.setting,opening_prompt:scene.opening_prompt};if(!nyxSession||scene.user_id!==nyxSession.user.id){alert('Solo quien publicó la escena puede editarla.');return}await editActiveScene();}
+async function deleteCommunityScene(id){
+ if(!confirm('¿Eliminar esta escena publicada?'))return;
+ const {error}=await sb.from('nyx_public_scenes').delete().eq('id',id).eq('user_id',nyxSession.user.id);
+ if(error){alert('No se pudo eliminar: '+error.message);return}await loadScenes();
+}
+function startCommunityScene(id){
+ const scene=communityScenes.find(x=>String(x.id)===String(id));if(!scene)return;
+ if(!data.characters?.length){alert('Primero crea tu personaje protagonista.');showTab('characters');return}
+ const c=document.getElementById('chatCharacter');if(c.options.length)c.value=c.options[0].value;
+ const w=document.getElementById('chatWorld');if(w)w.value='';
+ activeSceneIntro={title:scene.title,description:scene.description,genre:scene.genre,characters:scene.characters,setting:scene.setting,opening_prompt:scene.opening_prompt};
+ activeSceneId=scene.id;
+ const characterId=c.value;
+ const alreadyStarted=data.messages.some(m=>String(m.sceneId)===String(scene.id)&&String(m.character)===String(characterId));
+ if(!alreadyStarted){
+  const opening=[scene.opening_prompt,`Personajes: ${scene.characters||'Según la descripción'}. Ambientación: ${scene.setting||'Según la descripción'}.`].filter(Boolean).join('\n\n');
+  data.messages.push({role:'assistant',text:opening,character:characterId,world:null,perspective:'third',time:Date.now(),sceneId:scene.id,sceneTitle:scene.title,sceneDescription:scene.description,sceneGenre:scene.genre});
+  persist();
+ }
+ const input=document.getElementById('chatInput');if(input)input.value='';
+ showTab('chat');renderChat();
+}
+
+// --- Cuentas, perfiles y administración segura mediante Supabase ---
+const OWNER_EMAIL='uwuilulu994@gmail.com';
+let sb=null, nyxSession=null, nyxProfile=null, nyxModerationStatus=null;
+const DEFAULT_SB_CONFIG={url:'https://ltkjbslyaqfedmstxepk.supabase.co',key:'sb_publishable_AaRVt0jM-wggJOiX-rqNuw_KD6zD9Q8'};
+function getSbConfig(){try{const saved=JSON.parse(localStorage.getItem('nyxai_supabase_config')||'{}');return saved.url&&saved.key?saved:DEFAULT_SB_CONFIG}catch{return DEFAULT_SB_CONFIG}}
+function saveSupabaseConfig(){
+ const url=document.getElementById('sbUrl').value.trim().replace(/\/$/,'');
+ const key=document.getElementById('sbAnon').value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){alert('Introduce una URL válida de Supabase y su clave pública.');return}
+ localStorage.setItem('nyxai_supabase_config',JSON.stringify({url,key}));
+ initSupabase();document.getElementById('sbStatus').textContent=sb?'Conexión preparada. Ya puedes registrarte o iniciar sesión.':'No se pudo inicializar Supabase.';
+}
+function initSupabase(){
+ const c=getSbConfig();
+ if(!c.url||!c.key||!window.supabase?.createClient){sb=null;return}
+ sb=window.supabase.createClient(c.url,c.key);
+ sb.auth.getSession().then(({data})=>{nyxSession=data.session;refreshNyxAccount()});
+ sb.auth.onAuthStateChange((_event,session)=>{nyxSession=session;setTimeout(refreshNyxAccount,0)});
+}
+async function signUpNyx(){
+ if(!sb){alert('Primero conecta Supabase en esta misma pantalla.');return}
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||password.length<8){alert('Escribe tu correo y una contraseña de al menos 8 caracteres.');return}
+ const {data:res,error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split('@')[0]}}});
+ if(error){alert('No se pudo crear la cuenta: '+error.message);return}
+ alert(res.session?'Cuenta creada. Ya puedes completar tu perfil.':'Te enviamos un correo de confirmación. Confirma tu dirección y luego inicia sesión.');
+}
+async function signInNyx(){
+ if(!sb){alert('Primero conecta Supabase.');return}
+ const {data:res,error}=await sb.auth.signInWithPassword({email:document.getElementById('authEmail').value.trim(),password:document.getElementById('authPassword').value});
+ if(error){alert('No se pudo iniciar sesión: '+error.message);return}
+ nyxSession=res.session;await refreshNyxAccount();
+}
+async function signOutNyx(){if(sb)await sb.auth.signOut();nyxSession=null;nyxProfile=null;refreshNyxAccount()}
+async function refreshNyxAccount(){
+ const auth=document.getElementById('authCard'),signed=document.getElementById('signedInCard'),adminNav=document.getElementById('adminNavBtn');
+ if(!auth||!signed)return;
+ if(!sb||!nyxSession){auth.classList.remove('hidden');signed.classList.add('hidden');adminNav?.classList.add('hidden');return}
+ auth.classList.add('hidden');signed.classList.remove('hidden');
+ const user=nyxSession.user;
+ let {data:profile,error}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio').eq('id',user.id).maybeSingle();
+ if(error){document.getElementById('profileStatus').textContent='La autenticación funciona, pero falta ejecutar el SQL de configuración de Supabase. Después vuelve a iniciar sesión.';return}
+ if(!profile){document.getElementById('profileStatus').textContent='Tu cuenta se creó. No se encontró todavía el perfil automático; ejecuta el SQL de Supabase y vuelve a iniciar sesión.';return}
+ nyxProfile=profile;
+ await loadAutomaticMemories();
+ await loadNyxFollowStats();
+ await loadGlobalCharacters();
+ document.getElementById('profileNameLabel').textContent=profile?.display_name||'Usuario';
+ document.getElementById('profileEmailLabel').textContent=user.email;
+ document.getElementById('profileNameInput').value=profile?.display_name||'';
+ document.getElementById('profileBioInput').value=profile?.bio||'';
+ updateProfileBioPreview();
+ renderProfileBadges(profile);
+ const avatar=document.getElementById('profileAvatar');
+ if(profile?.avatar_url){avatar.innerHTML=`<img class="profile-photo" src="${escapeHTML(profile.avatar_url)}" alt="Foto de perfil">`}else avatar.textContent=(profile?.display_name||'✦').slice(0,1).toUpperCase();
+ const isOwner=user.email.toLowerCase()===OWNER_EMAIL&&profile?.role==='owner';
+ const canModerate=isOwner||['admin','administrator','moderator','mod'].includes(String(profile?.role||'').toLowerCase());
+ adminNav?.classList.toggle('hidden',!canModerate);
+ await refreshNyxModerationStatus();
+ document.getElementById('profileStatus').textContent=isOwner?'Cuenta propietaria · Panel de Administración habilitado.':canModerate?'Perfil sincronizado · Herramientas de moderación habilitadas.':'Perfil sincronizado.';
+}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getRoleBadge(role,email){
+ const r=String(role||'user').toLowerCase();
+ if(String(email||'').toLowerCase()===OWNER_EMAIL&&r==='owner')return '👑 Propietaria';
+ if(['admin','administrator'].includes(r))return '🛡️ Administrador';
+ if(['moderator','mod'].includes(r))return '🔨 Moderador';
+ return '✦ Usuario';
+}
+function renderProfileBadges(profile){
+ const badges=Array.isArray(profile?.badges)?profile.badges:[];
+ const normalized=badges.map(b=>String(b).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
+ const hasBadge=(word)=>normalized.some(b=>b.includes(word));
+ const verified=hasBadge('verificado');
+ const hasAdmin=hasBadge('administrador');
+ const hasMod=hasBadge('moderador');
+ const email=String(profile?.email||nyxSession?.user?.email||'').toLowerCase();
+ const role=String(profile?.role||'user').toLowerCase();
+ const isOwner=email===OWNER_EMAIL&&role==='owner';
+
+ // Las insignias se muestran junto al nombre, no sobre la foto de perfil.
+ const nameBadgesEl=document.getElementById('profileNameBadges');
+ if(nameBadgesEl){
+  const marks=[];
+  if(isOwner) marks.push('<span class="name-badge owner" title="Propietaria" aria-label="Propietaria">♛</span>');
+  else if(hasAdmin) marks.push('<span class="name-badge admin" title="Administradora" aria-label="Administradora">🛡️</span>');
+  else if(hasMod) marks.push('<span class="name-badge mod" title="Moderadora" aria-label="Moderadora">🔨</span>');
+  if(verified) marks.push('<span class="name-badge verified" title="Verificada" aria-label="Verificada">V</span>');
+  const reserved=['👑 Propietaria','🛡️ Administrador','🔨 Moderador','✦ Usuario','☑️ Verificado'];
+  const extra=badges.filter(b=>!reserved.includes(b));
+  for(const badge of extra) marks.push(`<span class="name-badge extra" title="${escapeHTML(badge)}">${escapeHTML(badge)}</span>`);
+  nameBadgesEl.innerHTML=marks.join('');
+ }
+
+ const roleBadge=getRoleBadge(profile?.role,email);
+ const roleBadgeEl=document.getElementById('profileRoleBadge');
+ if(roleBadgeEl)roleBadgeEl.innerHTML=`<span class="badge-chip profile-role">${escapeHTML(roleBadge)}</span>`;
+ const reserved=['👑 Propietaria','🛡️ Administrador','🔨 Moderador','✦ Usuario'];
+ const extra=badges.filter(b=>!reserved.includes(b));
+ const extraEl=document.getElementById('profileBadges');
+ if(extraEl)extraEl.innerHTML=extra.map(b=>`<span class="badge-chip">${escapeHTML(b)}</span>`).join('');
+}
+function updateProfileBioPreview(){
+ const value=document.getElementById('profileBioInput')?.value||'';
+ const preview=document.getElementById('profileBioPreview');if(preview)preview.textContent=value.trim()||'Todavía no has escrito una biografía.';
+ const counter=document.getElementById('bioCounter');if(counter)counter.textContent=value.length+'/300';
+}
+document.addEventListener('input',e=>{if(e.target?.id==='profileBioInput')updateProfileBioPreview()});
+
+
+async function loadNyxFollowStats(){
+ const followers=document.getElementById('followersCount');
+ const following=document.getElementById('followingCount');
+ if(!followers||!following||!sb||!nyxSession)return;
+ const uid=nyxSession.user.id;
+ const [a,b]=await Promise.all([
+  sb.from('user_follows').select('follower_id',{count:'exact',head:true}).eq('following_id',uid),
+  sb.from('user_follows').select('following_id',{count:'exact',head:true}).eq('follower_id',uid)
+ ]);
+ if(a.error||b.error){
+  document.getElementById('followStatus').textContent='Activa el sistema de seguidores ejecutando el SQL incluido.';
+  return;
+ }
+ followers.textContent=String(a.count||0);
+ following.textContent=String(b.count||0);
+ document.getElementById('followStatus').textContent='Tu comunidad está sincronizada.';
+}
+async function searchNyxPeople(){
+ const root=document.getElementById('followSearchResults');
+ const term=document.getElementById('followSearchInput').value.trim();
+ if(!sb||!nyxSession||term.length<2){root.textContent='Escribe al menos 2 letras para buscar.';return}
+ root.textContent='Buscando…';
+ const {data,error}=await sb.rpc('nyx_search_public_profiles',{p_search:term,p_ids:null});
+ if(error){root.textContent='No se pudo buscar. Ejecuta el SQL social y revisa Supabase.';return}
+ if(!data?.length){root.textContent='No se encontraron personas.';return}
+ root.innerHTML='';
+ for(const person of data){
+  const row=document.createElement('div');row.className='row';row.style.margin='10px 0';
+  const info=document.createElement('div');info.className='grow';
+  const name=document.createElement('strong');name.textContent=person.display_name||'Usuario';
+  const bio=document.createElement('div');bio.className='muted';bio.textContent=person.bio||'';
+  info.append(name,bio);
+  const btn=document.createElement('button');btn.className='btn';btn.textContent='Seguir';
+  btn.onclick=()=>toggleNyxFollow(person.id,true,btn);
+  row.append(info,btn);root.append(row);
+  const {data:existing}=await sb.from('user_follows').select('follower_id').eq('follower_id',nyxSession.user.id).eq('following_id',person.id).maybeSingle();
+  if(existing){btn.textContent='Dejar de seguir';btn.onclick=()=>toggleNyxFollow(person.id,false,btn)}
+ }
+}
+async function toggleNyxFollow(targetId,shouldFollow,button){
+ if(!sb||!nyxSession||targetId===nyxSession.user.id)return;
+ button.disabled=true;
+ let result;
+ if(shouldFollow)result=await sb.from('user_follows').insert({follower_id:nyxSession.user.id,following_id:targetId});
+ else result=await sb.from('user_follows').delete().eq('follower_id',nyxSession.user.id).eq('following_id',targetId);
+ button.disabled=false;
+ if(result.error){const status=document.getElementById('followStatus');if(status)status.textContent='No se pudo actualizar el seguimiento: '+result.error.message;else alert('No se pudo actualizar el seguimiento: '+result.error.message);return}
+ button.textContent=shouldFollow?'Dejar de seguir':'Seguir creador';
+ button.onclick=()=>toggleNyxFollow(targetId,!shouldFollow,button);
+ await loadNyxFollowStats();
+}
+async function showNyxFollowList(kind){
+ const root=document.getElementById('followListResults');
+ if(!sb||!nyxSession)return;
+ root.textContent='Cargando…';
+ const column=kind==='followers'?'follower_id':'following_id';
+ const {data:links,error}=await sb.from('user_follows').select('follower_id,following_id').eq(kind==='followers'?'following_id':'follower_id',nyxSession.user.id).limit(100);
+ if(error){root.textContent='No se pudo cargar la lista. Ejecuta el SQL social.';return}
+ const ids=(links||[]).map(x=>kind==='followers'?x.follower_id:x.following_id);
+ if(!ids.length){root.textContent=kind==='followers'?'Todavía no tienes seguidores.':'Todavía no sigues a nadie.';return}
+ const {data:people,error:peopleError}=await sb.rpc('nyx_search_public_profiles',{p_search:'',p_ids:ids});
+ if(peopleError){root.textContent='No se pudieron cargar los perfiles.';return}
+ root.innerHTML='<h3>'+(kind==='followers'?'Tus seguidores':'Personas que sigues')+'</h3>';
+ (people||[]).forEach(person=>{
+  const line=document.createElement('div');line.className='row';line.style.margin='8px 0';
+  const label=document.createElement('span');label.className='grow';label.textContent=person.display_name||'Usuario';
+  line.append(label);root.append(line);
+ });
+}
+async function saveNyxProfile(){
+ const status=document.getElementById('profileStatus');
+ const saveButton=document.querySelector('#signedInCard button[onclick="saveNyxProfile()"]');
+ if(!sb||!nyxSession){if(status)status.textContent='Inicia sesión para editar tu perfil.';return}
+ const display=document.getElementById('profileNameInput').value.trim();
+ if(!display){alert('El nombre no puede estar vacío.');return}
+ const bio=document.getElementById('profileBioInput').value.trim().slice(0,300);
+ let avatarUrl=nyxProfile?.avatar_url||null;
+ const file=document.getElementById('profileImageInput').files[0];
+ if(file){
+  if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>5*1024*1024){alert('Usa JPG, PNG, WEBP o GIF de hasta 5 MB.');return}
+  const ext=file.name.split('.').pop().toLowerCase(),path=`${nyxSession.user.id}/avatar-${Date.now()}.${ext}`;
+  if(status)status.textContent='Subiendo foto…';
+  const {error:uploadError}=await sb.storage.from('avatars').upload(path,file,{upsert:true,contentType:file.type});
+  if(uploadError){if(status)status.textContent='No se pudo subir la foto: '+uploadError.message;alert('No se pudo subir la foto: '+uploadError.message);return}
+  avatarUrl=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+ }
+ if(saveButton)saveButton.disabled=true;
+ if(status)status.textContent='Guardando cambios…';
+ try{
+  // No solicitamos .select() en el UPDATE: así no dependemos de una política SELECT adicional para recibir la fila actualizada.
+  const {error:updateError}=await sb.from('profiles').update({display_name:display,avatar_url:avatarUrl,bio}).eq('id',nyxSession.user.id);
+  if(updateError)throw updateError;
+  const {data:verified,error:readError}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio').eq('id',nyxSession.user.id).maybeSingle();
+  if(readError)throw readError;
+  if(!verified)throw new Error('No se encontró tu perfil después de guardar. Revisa que la política RLS permita actualizar la fila cuyo id coincide con auth.uid().');
+  if((verified.bio||'')!==bio || (verified.display_name||'')!==display || (verified.avatar_url||null)!==(avatarUrl||null))
+   throw new Error('Supabase no confirmó los cambios. La política de UPDATE puede estar bloqueando tu propia fila (auth.uid() = id).');
+  nyxProfile=verified;
+  await refreshNyxAccount();
+  if(status)status.textContent='Perfil actualizado correctamente.';
+  alert('Perfil actualizado.');
+ }catch(error){
+  const message=error?.message||String(error);
+  if(status)status.textContent='No se pudo guardar: '+message;
+  alert('No se pudo guardar el perfil: '+message);
+ }finally{if(saveButton)saveButton.disabled=false}
+}
+const BADGE_OPTIONS=['💎 VIP','☑️ Verificado','🌟 Especial']; // Los rangos se administran por separado; Propietaria jamás es asignable.
+const ROLE_OPTIONS=[{value:'user',label:'✦ Usuario'},{value:'moderator',label:'🔨 Moderador'},{value:'admin',label:'🛡️ Administrador'}];
+async function loadAdminUsers(){
+ if(!sb||!nyxSession||nyxSession.user.email.toLowerCase()!==OWNER_EMAIL||nyxProfile?.role!=='owner'){alert('Acceso denegado.');return}
+ const term=document.getElementById('adminSearch').value.trim();
+ let q=sb.from('profiles').select('id,email,display_name,badges,role').order('email').limit(100);
+ if(term)q=q.ilike('email','%'+term+'%');
+ const {data:users,error}=await q;
+ const root=document.getElementById('adminUsers');root.innerHTML='';
+ if(error){root.textContent='Error al cargar usuarios: '+error.message;return}
+ if(!users?.length){root.textContent='No se encontraron usuarios.';return}
+ users.forEach(u=>{
+  const card=document.createElement('div');card.className='admin-user';
+  const title=document.createElement('b');title.textContent=(u.display_name||'Sin nombre')+' · '+u.email;
+  const role=document.createElement('p');role.className='muted';role.textContent='Rango actual: '+(ROLE_OPTIONS.find(x=>x.value===u.role)?.label||u.role)+' · Insignias: '+((u.badges||[]).join(', ')||'ninguna');
+  const roleLabel=document.createElement('label');roleLabel.textContent='Cambiar rango';
+  const roleSelect=document.createElement('select');roleSelect.className='admin-role-select';
+  ROLE_OPTIONS.forEach(item=>{const o=document.createElement('option');o.value=item.value;o.textContent=item.label;o.selected=(u.role||'user')===item.value;roleSelect.appendChild(o)});
+  const saveRole=document.createElement('button');saveRole.className='btn primary small';saveRole.textContent='Guardar rango';
+  saveRole.onclick=async()=>{if(u.email.toLowerCase()===OWNER_EMAIL){alert('La cuenta Propietaria está protegida y no se puede modificar.');return}if(!confirm('¿Cambiar el rango de '+u.email+' a '+roleSelect.options[roleSelect.selectedIndex].text+'?'))return;saveRole.disabled=true;const {error:e}=await sb.rpc('nyx_v4_owner_set_user_role',{p_target_user:u.id,p_new_role:roleSelect.value});saveRole.disabled=false;if(e){alert('No se pudo cambiar el rango: '+e.message+' · Comprueba que ejecutaste la migración SQL de rangos.');return}await sb.rpc('nyx_v4_admin_log',{p_action:'user_role_updated',p_target:u.email,p_details:{role:roleSelect.value}});alert('Rango actualizado.');loadAdminUsers();loadNyxAdminDashboard()};
+  const badgeLabel=document.createElement('label');badgeLabel.textContent='Insignias adicionales';
+  const select=document.createElement('select');select.multiple=true;select.size=BADGE_OPTIONS.length;
+  BADGE_OPTIONS.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;o.selected=(u.badges||[]).includes(b);select.appendChild(o)});
+  const save=document.createElement('button');save.className='btn small';save.textContent='Guardar insignias';
+  save.onclick=async()=>{const badges=[...select.selectedOptions].map(o=>o.value);const {error:e}=await sb.rpc('admin_set_user_badges',{target_user:u.id,new_badges:badges});if(e){alert('No se pudieron guardar las insignias: '+e.message);return}await sb.rpc('nyx_v4_admin_log',{p_action:'profile_badges_updated',p_target:u.email,p_details:{badges}});alert('Insignias actualizadas.');loadAdminUsers();loadNyxAdminDashboard()};
+  card.append(title,role,roleLabel,roleSelect,document.createElement('br'),saveRole,document.createElement('br'),badgeLabel,select,document.createElement('br'),save);root.appendChild(card);
+ });
+}
+function canManageNyxModeration(){const role=String(nyxProfile?.role||'').toLowerCase();return !!nyxSession&&(nyxSession.user.email.toLowerCase()===OWNER_EMAIL&&role==='owner'||['admin','administrator','moderator','mod'].includes(role))}
+function openAdminTab(){if(!canManageNyxModeration()){alert('Acceso reservado a moderadores, administradores y propietaria.');showTab('profile');return}if(nyxSession.user.email.toLowerCase()===OWNER_EMAIL&&nyxProfile?.role==='owner')loadAdminUsers();else document.getElementById('adminUsers').textContent='La gestión de insignias sigue reservada a la propietaria.';loadNyxModerationHistory();loadNyxAdminDashboard();loadNyxCommunityReports()}
+
+// --- Revisión de denuncias de la comunidad ---
+async function loadNyxCommunityReports(){
+ const root=document.getElementById('nyxCommunityReportsList');if(!root)return;if(!canManageNyxModeration()||!sb||!nyxSession){root.textContent='Acceso denegado.';return}
+ root.textContent='Cargando…';const {data:rows,error}=await sb.rpc('nyx_v4_community_list_reports');if(error){root.textContent='No se pudieron cargar denuncias: '+error.message+' · Ejecuta NYX_V4_COMUNIDAD_SUPABASE.sql.';return}
+ root.innerHTML='';if(!rows?.length){root.textContent='No hay denuncias.';return}
+ rows.forEach(item=>{const card=document.createElement('article');card.className='admin-user';const title=document.createElement('b');title.textContent=item.post_title||'Publicación';const detail=document.createElement('p');detail.className='muted';detail.textContent=item.reason+' · '+item.status+' · '+new Date(item.created_at).toLocaleString();const actions=document.createElement('div');actions.className='row';[['reviewed','Marcar revisada',false],['dismissed','Descartar',false],['reviewed','Ocultar publicación',true]].forEach(([decision,label,hide])=>{const btn=document.createElement('button');btn.className='btn small'+(hide?' danger':'');btn.textContent=label;btn.onclick=()=>reviewNyxCommunityReport(item.id,decision,hide);actions.append(btn)});card.append(title,detail,actions);root.append(card)});
+}
+async function reviewNyxCommunityReport(id,decision,hide){if(!confirm(hide?'¿Marcar la denuncia como revisada y ocultar la publicación?':'¿Registrar esta decisión?'))return;const {error}=await sb.rpc('nyx_v4_community_review_report',{p_report_id:id,p_decision:decision,p_hide_post:hide});if(error){alert('No se pudo actualizar la denuncia: '+error.message);return}await sb.rpc('nyx_v4_admin_log',{p_action:hide?'community_post_hidden':'community_report_'+decision,p_target:id,p_details:{hide_post:hide}});await loadNyxCommunityReports();await loadNyxAdminDashboard();}
+
+// --- Panel administrativo: estadísticas y auditoría del backend ---
+async function loadNyxAdminDashboard(){
+ const stats=document.getElementById('nyxAdminStats'),audit=document.getElementById('nyxAdminAudit');if(!stats||!audit)return;
+ if(!canManageNyxModeration()||!sb||!nyxSession){stats.textContent='Inicia sesión con un rango autorizado.';audit.textContent='Sin acceso.';return}
+ stats.textContent='Cargando…';audit.textContent='Cargando…';
+ const {data,error}=await sb.rpc('nyx_v4_admin_dashboard');
+ if(error){stats.textContent='No se pudieron cargar estadísticas: '+error.message+' · Ejecuta NYX_V4_ADMIN_DASHBOARD_SUPABASE.sql.';}
+ else{stats.innerHTML='';[['Usuarios',data.users],['Publicaciones',data.community_posts],['Sanciones',data.moderation_actions],['Denuncias abiertas',data.open_reports],['Mundos',data.worlds],['Historias',data.stories],['Capítulos',data.chapters]].forEach(([label,value])=>{const tile=document.createElement('div');tile.className='admin-user';tile.style.minWidth='105px';const n=document.createElement('b');n.textContent=String(value??0);const t=document.createElement('div');t.className='muted';t.textContent=label;tile.append(n,t);stats.append(tile)})}
+ const {data:rows,error:auditError}=await sb.rpc('nyx_v4_admin_audit_list');if(auditError){audit.textContent='No se pudo cargar la auditoría: '+auditError.message;return}audit.innerHTML='';if(!rows?.length){audit.textContent='Todavía no hay acciones registradas.';return}rows.forEach(item=>{const row=document.createElement('div');row.className='admin-user';const title=document.createElement('b');title.textContent=item.action;const detail=document.createElement('p');detail.className='muted';detail.textContent=(item.actor_name||'Usuario')+(item.target?' → '+item.target:'')+' · '+new Date(item.created_at).toLocaleString();row.append(title,detail);audit.append(row)});
+}
+
+// --- Moderación: operaciones validadas por funciones RPC en Supabase ---
+async function refreshNyxModerationStatus(){
+ nyxModerationStatus=null;if(!sb||!nyxSession)return;
+ const {data,error}=await sb.rpc('nyx_my_moderation_status');
+ if(error){console.warn('No se pudo comprobar el estado de moderación:',error.message);return}
+ nyxModerationStatus=data||null;
+ if(nyxModerationStatus?.blocked){const msg=nyxModerationStatus.reason||'Tu cuenta tiene una sanción activa.';document.getElementById('profileStatus').textContent='Cuenta restringida: '+msg;}
+}
+function nyxEnsureNotBlocked(){if(nyxModerationStatus?.blocked){alert('Tu cuenta tiene una sanción activa: '+(nyxModerationStatus.reason||'sin motivo indicado')+(nyxModerationStatus.ends_at?' · Finaliza: '+new Date(nyxModerationStatus.ends_at).toLocaleString():' · Sin fecha de finalización'));return false}return true}
+async function applyNyxModeration(){
+ if(!canManageNyxModeration()){alert('No tienes permisos de moderación.');return}
+ const target=document.getElementById('modSearch').value.trim().toLowerCase(),action=document.getElementById('modAction').value,reason=document.getElementById('modReason').value.trim(),days=Number(document.getElementById('modDuration').value);
+ if(!target||!target.includes('@')){alert('Escribe el correo de la cuenta que recibirá la sanción.');return}
+ if(!reason){alert('El motivo de la sanción es obligatorio.');return}
+ if(action==='permanent_ban'&&!['owner','admin','administrator'].includes(String(nyxProfile?.role||'').toLowerCase())&&nyxSession.user.email.toLowerCase()!==OWNER_EMAIL){alert('Solo administración y la propietaria pueden aplicar baneos permanentes.');return}
+ const status=document.getElementById('moderationStatus');status.textContent='Aplicando sanción…';
+ const {data,error}=await sb.rpc('nyx_moderate_user',{target_email:target,action_type:action,reason_text:reason,duration_days:action==='temp_ban'?days:(action==='mute'?1:null)});
+ if(error){status.textContent='No se pudo aplicar: '+error.message+' · Comprueba que ejecutaste el SQL de moderación.';return}
+ status.textContent=data?.message||'Sanción registrada.';await sb.rpc('nyx_v4_admin_log',{p_action:'moderation_'+action,p_target:target,p_details:{reason}});document.getElementById('modReason').value='';await loadNyxModerationHistory();await loadNyxAdminDashboard();
+}
+async function loadNyxModerationHistory(){
+ const root=document.getElementById('moderationHistory');if(!root)return;if(!canManageNyxModeration()){root.textContent='Acceso denegado.';return}
+ root.textContent='Cargando…';const {data,error}=await sb.rpc('nyx_list_moderation');if(error){root.textContent='No se pudo cargar el historial: '+error.message+' · Ejecuta el SQL de moderación.';return}
+ root.innerHTML='';if(!data?.length){root.textContent='No hay sanciones registradas.';return}
+ data.forEach(item=>{const row=document.createElement('div');row.className='admin-user';const title=document.createElement('b');title.textContent=(item.target_email||'Cuenta')+' · '+(item.action_type||'sanción');const detail=document.createElement('p');detail.className='muted';detail.textContent=(item.reason||'Sin motivo')+' · '+new Date(item.created_at).toLocaleString()+(item.ends_at?' · Hasta '+new Date(item.ends_at).toLocaleString():'');row.append(title,detail);if(item.active){const btn=document.createElement('button');btn.className='btn small';btn.textContent='Desbanear / levantar sanción';btn.onclick=async()=>{if(!confirm('¿Levantar esta sanción?'))return;const {error:e}=await sb.rpc('nyx_lift_moderation',{action_id:item.id});if(e)alert('No se pudo levantar: '+e.message);else loadNyxModerationHistory()};if(['owner','admin','administrator'].includes(String(nyxProfile?.role||'').toLowerCase())||nyxSession.user.email.toLowerCase()===OWNER_EMAIL)row.appendChild(btn)}root.appendChild(row)});
+}
+function renderAll(){renderCharacters();renderMemory();renderSettings();renderWorlds();if(!document.getElementById('chat').classList.contains('hidden'))renderChat()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nyx-ai-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.characters)||!Array.isArray(x.messages))throw 0;data=x;persist();alert('Copia importada.')}catch{alert('El archivo no parece una copia válida de Nyx AI.')}};r.readAsText(f)}
+renderAll();
+const savedSb=getSbConfig();document.getElementById('sbUrl').value=savedSb.url||'';document.getElementById('sbAnon').value=savedSb.key||'';if(savedSb.url&&savedSb.key){localStorage.setItem('nyxai_supabase_config',JSON.stringify(savedSb));initSupabase();document.getElementById('sbStatus').textContent='Proyecto Supabase configurado. Ejecuta el SQL incluido para activar perfiles, fotos e insignias.'}
+
+// --- Comunidad: publicaciones privadas/públicas, favoritos y seguimiento ---
+async function publishNyxCommunityPost(){
+ const status=document.getElementById('nyxCommunityStatus');
+ if(!sb||!nyxSession){status.textContent='Inicia sesión para publicar.';return}
+ const type=document.getElementById('nyxPostType').value,title=document.getElementById('nyxPostTitle').value.trim(),description=document.getElementById('nyxPostDescription').value.trim();
+ if(!title||!description){status.textContent='Completa el título y la descripción.';return}
+ let payload={};const raw=document.getElementById('nyxPostPayload').value.trim();
+ if(raw){try{payload=JSON.parse(raw);if(!payload||Array.isArray(payload)||typeof payload!=='object')throw Error()}catch{status.textContent='Los datos adicionales deben ser un objeto JSON válido.';return}}
+ status.textContent='Publicando…';
+ const {error}=await sb.from('nyx_v4_community_posts').insert({user_id:nyxSession.user.id,post_type:type,title,description,payload,cover_url:null,is_public:document.getElementById('nyxPostPublic').checked,status:'published'});
+ if(error){status.textContent='No se pudo publicar: '+error.message;return}
+ document.getElementById('nyxPostTitle').value='';document.getElementById('nyxPostDescription').value='';document.getElementById('nyxPostPayload').value='';status.textContent='Publicación creada.';await loadNyxCommunity('all');
+}
+async function loadNyxCommunity(filter='all'){
+ const root=document.getElementById('nyxCommunityFeed');if(!root)return;
+ if(!sb||!nyxSession){root.textContent='Inicia sesión para explorar la comunidad.';return}
+ root.textContent='Cargando publicaciones…';
+ let q=sb.from('nyx_v4_community_posts').select('id,user_id,post_type,title,description,payload,cover_url,is_public,status,created_at').eq('status','published').order('created_at',{ascending:false}).limit(60);
+ if(filter!=='all')q=q.eq('post_type',filter);
+ const {data:posts,error}=await q;
+ if(error){root.textContent='No se pudo cargar la comunidad: '+error.message;return}
+ const visible=(posts||[]).filter(x=>x.is_public||x.user_id===nyxSession.user.id);
+ const creatorIds=[...new Set(visible.map(x=>x.user_id).filter(Boolean))];
+ let creatorMap={};
+ if(creatorIds.length){const {data:creators}=await sb.rpc('nyx_search_public_profiles',{p_search:'',p_ids:creatorIds});(creators||[]).forEach(p=>creatorMap[p.id]=p)}
+ const {data:myFollows}=await sb.from('user_follows').select('following_id').eq('follower_id',nyxSession.user.id).in('following_id',creatorIds);
+ const followed=new Set((myFollows||[]).map(x=>x.following_id));
+ if(!visible.length){root.textContent='Todavía no hay publicaciones para mostrar.';return}
+ root.innerHTML='';
+ for(const post of visible){
+  const card=document.createElement('article');card.className='admin-user';
+  const heading=document.createElement('h3');heading.textContent=post.title;
+  const creator=creatorMap[post.user_id];
+  const meta=document.createElement('div');meta.className='muted';meta.textContent=(post.post_type||'creación')+' · '+(creator?.display_name||'Usuario')+' · '+new Date(post.created_at).toLocaleDateString()+(post.is_public?' · Público':' · Privado');
+  const desc=document.createElement('p');desc.textContent=post.description||'';card.append(heading,meta,desc);
+  if(post.cover_url){const img=document.createElement('img');img.src=post.cover_url;img.alt='Portada de '+post.title;img.loading='lazy';img.style.maxWidth='100%';img.style.borderRadius='12px';card.append(img)}
+  const actions=document.createElement('div');actions.className='row';
+  if(post.user_id===nyxSession.user.id){const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=()=>deleteNyxCommunityPost(post.id);actions.append(del)}
+  else {const fav=document.createElement('button');fav.className='btn';fav.textContent='☆ Favorito';fav.onclick=()=>toggleNyxCommunityFavorite(post.id,fav);actions.append(fav);const rating=document.createElement('select');rating.className='btn';rating.setAttribute('aria-label','Valorar publicación');rating.innerHTML='<option value="">Valorar</option><option value="1">1 ★</option><option value="2">2 ★★</option><option value="3">3 ★★★</option><option value="4">4 ★★★★</option><option value="5">5 ★★★★★</option>';rating.onchange=()=>rateNyxCommunityPost(post.id,Number(rating.value));actions.append(rating);const report=document.createElement('button');report.className='btn';report.textContent='Denunciar';report.onclick=()=>reportNyxCommunityPost(post.id);actions.append(report);if(post.user_id!==nyxSession.user.id){const follow=document.createElement('button');follow.className='btn';const isFollowing=followed.has(post.user_id);follow.textContent=isFollowing?'Dejar de seguir':'Seguir creador';follow.onclick=()=>toggleNyxFollow(post.user_id,!followed.has(post.user_id),follow);actions.append(follow)}}
+  card.append(actions);root.append(card);
+ }
+}
+async function deleteNyxCommunityPost(id){if(!sb||!nyxSession||!confirm('¿Eliminar tu publicación?'))return;const {error}=await sb.from('nyx_v4_community_posts').delete().eq('id',id).eq('user_id',nyxSession.user.id);if(error)alert('No se pudo eliminar: '+error.message);else loadNyxCommunity('all')}
+async function toggleNyxCommunityFavorite(postId,button){if(!sb||!nyxSession)return;button.disabled=true;const {data:old,error:readError}=await sb.from('nyx_v4_community_favorites').select('post_id').eq('user_id',nyxSession.user.id).eq('post_id',postId).maybeSingle();if(readError){button.disabled=false;alert('No se pudieron consultar favoritos: '+readError.message);return}let result;if(old)result=await sb.from('nyx_v4_community_favorites').delete().eq('user_id',nyxSession.user.id).eq('post_id',postId);else result=await sb.from('nyx_v4_community_favorites').insert({user_id:nyxSession.user.id,post_id:postId});button.disabled=false;if(result.error)alert('No se pudo actualizar el favorito: '+result.error.message);else button.textContent=old?'☆ Favorito':'★ Guardado'}
+async function rateNyxCommunityPost(postId,rating){if(!sb||!nyxSession||!Number.isInteger(rating)||rating<1||rating>5)return;const {error}=await sb.from('nyx_v4_community_ratings').upsert({user_id:nyxSession.user.id,post_id:postId,rating},{onConflict:'user_id,post_id'});if(error)alert('No se pudo guardar la valoración: '+error.message);else alert('Valoración guardada.')}
+async function reportNyxCommunityPost(postId){if(!sb||!nyxSession)return;const reason=prompt('Describe brevemente el motivo de la denuncia:');if(!reason||!reason.trim())return;const {error}=await sb.from('nyx_v4_community_reports').insert({post_id:postId,reporter_id:nyxSession.user.id,reason:reason.trim()});if(error)alert('No se pudo enviar la denuncia: '+error.message);else alert('Denuncia enviada para revisión.')}
+
+// --- Generador: la clave de Cloudflare permanece en los secretos del servidor ---
+async function generateNyxImage(){
+ const status=document.getElementById('nyxImageStatus'),btn=document.getElementById('nyxGenerateImageBtn'),promptText=document.getElementById('nyxImagePrompt').value.trim(),style=document.getElementById('nyxImageStyle').value;
+ if(!sb||!nyxSession){status.textContent='Inicia sesión para generar y guardar imágenes.';return}
+ if(promptText.length<4){status.textContent='Escribe una descripción más completa.';return}
+ btn.disabled=true;status.textContent='Generando… puede tardar unos segundos.';
+ try{const {data,error}=await sb.functions.invoke('image-handler',{body:{prompt:promptText,style}});if(error)throw error;if(!data?.image_url&&!data?.url)throw Error(data?.error||'El servidor no devolvió una URL de imagen.');const url=data.image_url||data.url;document.getElementById('nyxImagePreview').innerHTML='';const img=document.createElement('img');img.src=url;img.alt='Imagen generada';img.style.maxWidth='100%';img.style.borderRadius='14px';document.getElementById('nyxImagePreview').append(img);status.textContent='Imagen generada y guardada.';await loadNyxImageGallery();}
+ catch(e){status.textContent='No se pudo generar la imagen: '+(e.message||String(e));}
+ finally{btn.disabled=false}
+}
+async function loadNyxImageGallery(){const root=document.getElementById('nyxImageGallery');if(!root)return;if(!sb||!nyxSession){root.textContent='Inicia sesión para ver tu galería privada.';return}root.textContent='Cargando galería…';const {data:rows,error}=await sb.from('nyx_generated_images').select('id,storage_path,prompt,style,created_at').eq('user_id',nyxSession.user.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent='No se pudo cargar la galería: '+error.message;return}root.innerHTML='';if(!rows?.length){root.textContent='Todavía no generaste imágenes.';return}for(const row of rows){const {data:link,error:linkError}=await sb.storage.from('nyx-images').createSignedUrl(row.storage_path,3600);if(linkError)continue;const card=document.createElement('div');card.className='admin-user';const img=document.createElement('img');img.src=link.signedUrl;img.alt=row.prompt||'Imagen generada';img.loading='lazy';img.style.width='100%';img.style.borderRadius='10px';const caption=document.createElement('p');caption.className='muted';caption.textContent=(row.style||'')+' · '+(row.prompt||'').slice(0,100);const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=()=>deleteNyxGeneratedImage(row.id,row.storage_path);card.append(img,caption,del);root.append(card)}}
+async function deleteNyxGeneratedImage(id,path){if(!sb||!nyxSession||!confirm('¿Eliminar esta imagen de tu galería?'))return;const {error:storageError}=await sb.storage.from('nyx-images').remove([path]);if(storageError){alert('No se pudo borrar el archivo: '+storageError.message);return}const {error}=await sb.from('nyx_generated_images').delete().eq('id',id).eq('user_id',nyxSession.user.id);if(error){alert('El archivo se borró, pero no se pudo eliminar el registro: '+error.message);return}await loadNyxImageGallery()}
+
+</script>
+</body></html>
