@@ -648,7 +648,7 @@ function normalizeNyxData(value){
 }
 // Los datos privados no se leen del almacenamiento compartido antes de autenticar.
 let data=createEmptyNyxData();
-let accountDataUserId=null,accountDataReady=false,accountDataLoadToken=0,accountDataLoadPromise=null;
+let accountDataUserId=null,accountDataReady=false,accountDataLoadToken=0,accountDataLoadPromise=null,accountDataLoadUserId=null;
 let accountDataSaveTimer=null,accountDataSaveBusy=false,accountDataSaveAgain=false;
 function accountStorageKey(userId){return KEY+':'+userId}
 function saveAccountCache(){if(accountDataUserId&&accountDataReady)localStorage.setItem(accountStorageKey(accountDataUserId),JSON.stringify(data))}
