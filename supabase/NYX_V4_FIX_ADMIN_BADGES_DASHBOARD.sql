@@ -128,6 +128,9 @@ revoke all on function public.nyx_v4_owner_set_user_role(uuid,text) from public,
 grant execute on function public.nyx_v4_owner_set_user_role(uuid,text) to authenticated;
 
 -- RPC de insignias compatible con el HTML actual: admin_set_user_badges(uuid,text[]).
+-- PostgreSQL no permite cambiar el tipo de retorno con CREATE OR REPLACE.
+-- Se elimina únicamente esta función (no borra datos) antes de recrearla.
+drop function if exists public.admin_set_user_badges(uuid,text[]);
 create or replace function public.admin_set_user_badges(
   target_user uuid,
   new_badges text[]
