@@ -692,7 +692,7 @@ async function flushNyxCloudSave(){
   if(status)status.textContent='No se pudieron sincronizar tus datos privados con la nube: '+(e.message||e);
  }finally{
   accountDataSaveBusy=false;
-  if(accountDataSaveAgain){accountDataSaveAgain=false;if(accountDataUserId===userId)scheduleNyxCloudSave()}
+  if(accountDataSaveAgain){accountDataSaveAgain=false;if(accountDataReady)scheduleNyxCloudSave()}
  }
 }
 function persist(){
@@ -1093,7 +1093,7 @@ async function loadNyxWorldRecords(){
  if(error){console.warn('No se pudieron sincronizar mundos:',error.message);return}
  const localOnly=(data.worlds||[]).filter(w=>!w.remote&&!String(w.id).match(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i));
  data.worlds=[...(rows||[]).map(w=>({...w,remote:true})),...localOnly];
- localStorage.setItem(KEY,JSON.stringify(data));
+ saveAccountCache();scheduleNyxCloudSave();
 }
 async function deleteNyxWorld(id){
  if(!confirm('¿Eliminar este mundo? Las historias vinculadas quedarán sin mundo asociado.'))return;
