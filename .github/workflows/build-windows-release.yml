@@ -1,0 +1,121 @@
+name: Build Nyx AI Windows Release EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "builds/**"
+    paths:
+      - ".github/workflows/build-windows-release.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: desktop-release/package-lock.json
+
+      - name: Prepare app files and Electron project
+        shell: pwsh
+        run: |
+          if (!(Test-Path "NyxAI_V4.html")) { throw "No se encontró NyxAI_V4.html." }
+          New-Item -ItemType Directory -Force -Path "desktop-release/www", "desktop-release/electron" | Out-Null
+          Copy-Item "NyxAI_V4.html" "desktop-release/www/index.html"
+          @'
+          {
+            "name": "nyx-ai-desktop",
+            "version": "4.0.0",
+            "private": true,
+            "description": "Nyx AI desktop app",
+            "main": "electron/main.cjs",
+            "scripts": {
+              "build": "electron-builder --win nsis --x64 --publish never"
+            },
+            "devDependencies": {
+              "electron": "35.7.5",
+              "electron-builder": "26.0.12"
+            },
+            "build": {
+              "appId": "com.nyxai.desktop",
+              "productName": "Nyx AI",
+              "asar": true,
+              "compression": "maximum",
+              "directories": { "output": "dist" },
+              "files": ["electron/**/*", "www/**/*", "package.json"],
+              "win": {
+                "target": [{ "target": "nsis", "arch": ["x64"] }],
+                "artifactName": "Nyx-AI-Setup-${version}-${arch}.${ext}"
+              },
+              "nsis": {
+                "oneClick": false,
+                "perMachine": false,
+                "allowToChangeInstallationDirectory": true,
+                "createDesktopShortcut": true,
+                "createStartMenuShortcut": true
+              }
+            }
+          }
+          '@ | Set-Content -Encoding utf8 desktop-release/package.json
+          @'
+          const { app, BrowserWindow } = require("electron");
+          const path = require("path");
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1280, height: 850, minWidth: 900, minHeight: 650,
+              backgroundColor: "#100817", autoHideMenuBar: true,
+              webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
+            });
+            win.loadFile(path.join(__dirname, "..", "www", "index.html"));
+          }
+          app.whenReady().then(() => {
+            createWindow();
+            app.on("activate", () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+          app.on("window-all-closed", () => {
+            if (process.platform !== "darwin") app.quit();
+          });
+          '@ | Set-Content -Encoding utf8 desktop-release/electron/main.cjs
+
+      - name: Install pinned desktop dependencies
+        working-directory: desktop-release
+        run: npm install --no-audit --no-fund
+
+      - name: Build optimized Windows installer
+        working-directory: desktop-release
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: npm run build
+
+      - name: Verify installer and report signature status
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "desktop-release/dist" -Filter "*.exe" -File | Select-Object -First 1
+          if (!$exe -or $exe.Length -lt 1000000) { throw "El instalador EXE no se generó correctamente." }
+          $sig = Get-AuthenticodeSignature $exe.FullName
+          Write-Host "EXE: $($exe.FullName)"
+          Write-Host "Tamaño: $($exe.Length) bytes"
+          Write-Host "Firma: $($sig.Status)"
+          if ($sig.Status -ne "Valid") {
+            Write-Warning "Instalador generado sin firma Authenticode válida. Puede mostrar advertencia de editor desconocido."
+          }
+
+      - name: Upload Windows Release installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nyx-AI-Windows-Release
+          path: desktop-release/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
