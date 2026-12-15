@@ -1,0 +1,133 @@
+name: Build Nyx AI Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "builds/**"
+    paths:
+      - "NyxAI_Android_Project.zip"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Extract app files
+        shell: pwsh
+        run: |
+          Expand-Archive -Path NyxAI_Android_Project.zip -DestinationPath android-source -Force
+          $html = "android-source/NyxAI_Android/app/src/main/assets/index.html"
+          if (!(Test-Path $html)) {
+            throw "No se encontró el HTML principal de Nyx AI dentro del ZIP."
+          }
+          New-Item -ItemType Directory -Force -Path "desktop/www", "desktop/electron" | Out-Null
+          Copy-Item $html "desktop/www/index.html"
+
+      - name: Create Electron desktop wrapper
+        shell: pwsh
+        run: |
+          @'
+          {
+            "name": "nyx-ai-desktop",
+            "version": "4.0.0",
+            "private": true,
+            "description": "Nyx AI desktop app",
+            "main": "electron/main.cjs",
+            "scripts": {
+              "build": "electron-builder --win nsis --x64 --publish never"
+            },
+            "devDependencies": {
+              "electron": "35.7.5",
+              "electron-builder": "26.0.12"
+            },
+            "build": {
+              "appId": "com.nyxai.desktop",
+              "productName": "Nyx AI",
+              "directories": {
+                "output": "dist"
+              },
+              "files": [
+                "electron/**/*",
+                "www/**/*",
+                "package.json"
+              ],
+              "win": {
+                "target": [
+                  {
+                    "target": "nsis",
+                    "arch": ["x64"]
+                  }
+                ]
+              },
+              "nsis": {
+                "oneClick": true,
+                "perMachine": false,
+                "allowToChangeInstallationDirectory": true
+              }
+            }
+          }
+          '@ | Set-Content -Encoding utf8 desktop/package.json
+
+          @'
+          const { app, BrowserWindow } = require("electron");
+          const path = require("path");
+
+          function createWindow() {
+            const window = new BrowserWindow({
+              width: 1280,
+              height: 850,
+              minWidth: 900,
+              minHeight: 650,
+              backgroundColor: "#100817",
+              autoHideMenuBar: true,
+              webPreferences: {
+                preload: undefined,
+                nodeIntegration: false,
+                contextIsolation: true,
+                sandbox: true
+              }
+            });
+
+            window.loadFile(path.join(__dirname, "..", "www", "index.html"));
+          }
+
+          app.whenReady().then(() => {
+            createWindow();
+            app.on("activate", () => {
+              if (BrowserWindow.getAllWindows().length === 0) createWindow();
+            });
+          });
+
+          app.on("window-all-closed", () => {
+            if (process.platform !== "darwin") app.quit();
+          });
+          '@ | Set-Content -Encoding utf8 desktop/electron/main.cjs
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run build
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nyx-AI-Windows-EXE
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
