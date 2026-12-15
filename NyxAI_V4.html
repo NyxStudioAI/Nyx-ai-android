@@ -628,12 +628,77 @@ body:not(.chat-mode) main{padding-bottom:100px}
 </section>
 
 </main>
-<footer>NYX AI V4 · PC + ANDROID · Tus datos permanecen en este navegador</footer>
+<footer>NYX AI V4 · PC + ANDROID · Tus datos privados se sincronizan con tu cuenta</footer>
 <script>
 const KEY='nyxai_v01';
-let data=JSON.parse(localStorage.getItem(KEY)||'{"characters":[],"messages":[],"memory":"","settings":{}}');
-data.settings=data.settings||{};if(data.settings.ownerFuta===undefined)data.settings.ownerFuta=true;data.clubChats=data.clubChats||{};data.worlds=data.worlds||[];data.stories=data.stories||[];data.ai=data.ai||{};data.ai.provider='nsfwroleplay';
-function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();scheduleGlobalCharacterSync()}
+function createEmptyNyxData(){return {characters:[],messages:[],memory:'',settings:{},clubChats:{},worlds:[],stories:[],ai:{}}}
+function normalizeNyxData(value){
+ const d=value&&typeof value==='object'&&!Array.isArray(value)?value:createEmptyNyxData();
+ d.characters=Array.isArray(d.characters)?d.characters:[];
+ d.messages=Array.isArray(d.messages)?d.messages:[];
+ d.memory=typeof d.memory==='string'?d.memory:'';
+ d.settings=d.settings&&typeof d.settings==='object'?d.settings:{};
+ if(d.settings.ownerFuta===undefined)d.settings.ownerFuta=true;
+ d.clubChats=d.clubChats&&typeof d.clubChats==='object'?d.clubChats:{};
+ d.worlds=Array.isArray(d.worlds)?d.worlds:[];
+ d.stories=Array.isArray(d.stories)?d.stories:[];
+ d.ai=d.ai&&typeof d.ai==='object'?d.ai:{};
+ d.ai.provider='nsfwroleplay';
+ return d;
+}
+// Los datos privados no se leen del almacenamiento compartido antes de autenticar.
+let data=createEmptyNyxData();
+let accountDataUserId=null,accountDataReady=false,accountDataLoadToken=0,accountDataLoadPromise=null,accountDataLoadUserId=null;
+let accountDataSaveTimer=null,accountDataSaveBusy=false,accountDataSaveAgain=false;
+function accountStorageKey(userId){return KEY+':'+userId}
+function saveAccountCache(){if(accountDataUserId&&accountDataReady)localStorage.setItem(accountStorageKey(accountDataUserId),JSON.stringify(data))}
+async function loadNyxAccountData(userId){
+ if(accountDataUserId===userId&&accountDataReady)return true;
+ if(accountDataLoadUserId===userId&&accountDataLoadPromise)return accountDataLoadPromise;
+ const token=++accountDataLoadToken;accountDataUserId=userId;accountDataReady=false;data=createEmptyNyxData();renderAll();
+ const loadPromise=(async()=>{
+  const {data:row,error}=await sb.from('nyx_v4_account_data').select('data').eq('user_id',userId).maybeSingle();
+  if(token!==accountDataLoadToken)return false;
+  if(error)throw error;
+  if(row?.data)data=normalizeNyxData(row.data);
+  else{
+   // Solo recupera una copia local que ya esté etiquetada con este mismo ID de cuenta.
+   try{const cached=localStorage.getItem(accountStorageKey(userId));if(cached)data=normalizeNyxData(JSON.parse(cached));}catch{data=createEmptyNyxData()}
+  }
+  if(token!==accountDataLoadToken)return false;
+  accountDataReady=true;saveAccountCache();renderAll();
+  if(!row)await flushNyxCloudSave();
+  return true;
+ })();
+ accountDataLoadUserId=userId;accountDataLoadPromise=loadPromise;
+ try{return await loadPromise}finally{if(token===accountDataLoadToken){accountDataLoadPromise=null;accountDataLoadUserId=null}}
+}
+function scheduleNyxCloudSave(){
+ if(!accountDataReady||!sb||!nyxSession||nyxSession.user.id!==accountDataUserId)return;
+ clearTimeout(accountDataSaveTimer);
+ accountDataSaveTimer=setTimeout(()=>flushNyxCloudSave(),700);
+}
+async function flushNyxCloudSave(){
+ if(!accountDataReady||!sb||!nyxSession||nyxSession.user.id!==accountDataUserId)return;
+ if(accountDataSaveBusy){accountDataSaveAgain=true;return}
+ accountDataSaveBusy=true;
+ const userId=accountDataUserId;
+ try{
+  const snapshot=JSON.parse(JSON.stringify(data));
+  const {error}=await sb.from('nyx_v4_account_data').upsert({user_id:userId,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+ }catch(e){
+  const status=document.getElementById('profileStatus');
+  if(status)status.textContent='No se pudieron sincronizar tus datos privados con la nube: '+(e.message||e);
+ }finally{
+  accountDataSaveBusy=false;
+  if(accountDataSaveAgain){accountDataSaveAgain=false;if(accountDataReady)scheduleNyxCloudSave()}
+ }
+}
+function persist(){
+ if(accountDataReady&&nyxSession&&nyxSession.user.id===accountDataUserId){saveAccountCache();scheduleNyxCloudSave();scheduleGlobalCharacterSync()}
+ renderAll();
+}
 function showTab(tab){if(tab==='club'&&!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de la cuenta Propietaria verificada.');tab='profile'}document.body.classList.toggle('chat-mode',tab==='chat');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='chat')renderChat();if(tab==='club')renderClub();if(tab==='scenes')loadScenes();if(tab==='characters')renderCharacters();if(tab==='memory'){renderMemory();loadAutomaticMemories();}if(tab==='admin'){renderSettings();loadFetishPreferences();}if(tab==='worlds')renderWorlds();if(tab==='community')loadNyxCommunity('all');if(tab==='imagegen')loadNyxImageGallery();if(tab==='profile')refreshNyxAccount();if(tab==='admin')openAdminTab()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 let editingCharacterId=null;
@@ -696,7 +761,7 @@ async function loadGlobalCharacters(){
   if(Array.isArray(rows)&&rows.length){
    const byId=new Map((data.characters||[]).map(c=>[String(c.id),c]));
    rows.forEach(r=>{const old=byId.get(String(r.id));if(!old||new Date(r.updated_at||0)>new Date(old.updated_at||0))byId.set(String(r.id),{...r,id:isNaN(Number(r.id))?r.id:Number(r.id)});});
-   data.characters=[...byId.values()];localStorage.setItem(KEY,JSON.stringify(data));renderCharacters();
+   data.characters=[...byId.values()];saveAccountCache();scheduleNyxCloudSave();renderCharacters();
   }else if((data.characters||[]).length){await syncGlobalCharacters(false);}
   updateGlobalMemoryStatus(`Memoria global lista: ${data.characters.length} personaje(s). Sincronizada con tu cuenta.`);
  }catch(e){updateGlobalMemoryStatus('Memoria local disponible. Para sincronizar entre dispositivos, ejecuta el SQL actualizado de Memoria Global.');}
@@ -1028,7 +1093,7 @@ async function loadNyxWorldRecords(){
  if(error){console.warn('No se pudieron sincronizar mundos:',error.message);return}
  const localOnly=(data.worlds||[]).filter(w=>!w.remote&&!String(w.id).match(/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i));
  data.worlds=[...(rows||[]).map(w=>({...w,remote:true})),...localOnly];
- localStorage.setItem(KEY,JSON.stringify(data));
+ saveAccountCache();scheduleNyxCloudSave();
 }
 async function deleteNyxWorld(id){
  if(!confirm('¿Eliminar este mundo? Las historias vinculadas quedarán sin mundo asociado.'))return;
@@ -1234,13 +1299,19 @@ async function signInNyx(){
  if(error){alert('No se pudo iniciar sesión: '+error.message);return}
  nyxSession=res.session;await refreshNyxAccount();
 }
-async function signOutNyx(){if(sb)await sb.auth.signOut();nyxSession=null;nyxProfile=null;refreshNyxAccount()}
+async function signOutNyx(){if(sb)await sb.auth.signOut();nyxSession=null;nyxProfile=null;await refreshNyxAccount()}
 async function refreshNyxAccount(){
  const auth=document.getElementById('authCard'),signed=document.getElementById('signedInCard'),adminNav=document.getElementById('adminNavBtn');
  if(!auth||!signed)return;
- if(!sb||!nyxSession){auth.classList.remove('hidden');signed.classList.add('hidden');adminNav?.classList.add('hidden');return}
+ if(!sb||!nyxSession){
+  accountDataLoadToken++;accountDataUserId=null;accountDataReady=false;accountDataLoadPromise=null;accountDataLoadUserId=null;
+  clearTimeout(accountDataSaveTimer);data=createEmptyNyxData();nyxProfile=null;renderAll();
+  auth.classList.remove('hidden');signed.classList.add('hidden');adminNav?.classList.add('hidden');return
+ }
  auth.classList.add('hidden');signed.classList.remove('hidden');
  const user=nyxSession.user;
+ try{await loadNyxAccountData(user.id)}catch(e){const status=document.getElementById('profileStatus');if(status)status.textContent='No se pudieron cargar tus datos privados. Ejecuta primero supabase/NYX_V4_PRIVATE_ACCOUNT_DATA.sql. Detalle: '+(e.message||e);return}
+ if(!nyxSession||nyxSession.user.id!==user.id)return;
  let {data:profile,error}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio').eq('id',user.id).maybeSingle();
  if(error){document.getElementById('profileStatus').textContent='La autenticación funciona, pero falta ejecutar el SQL de configuración de Supabase. Después vuelve a iniciar sesión.';return}
  if(!profile){document.getElementById('profileStatus').textContent='Tu cuenta se creó. No se encontró todavía el perfil automático; ejecuta el SQL de Supabase y vuelve a iniciar sesión.';return}
