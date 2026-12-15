@@ -258,12 +258,6 @@ begin
   if to_regclass('public.nyx_moderation_actions') is not null then
     execute 'select count(*) from public.nyx_moderation_actions' into moderation_count;
   end if;
-  foreach candidate in array array['nyx_community_reports','community_reports','nyx_post_reports'] loop
-    if to_regclass('public.'||candidate) is not null then
-      execute format('select count(*) from public.%I where status = %L','', 'open') into reports_count;
-      exit;
-    end if;
-  end loop;
   -- La consulta de denuncias usa identificador validado desde la lista anterior.
   foreach candidate in array array['nyx_community_reports','community_reports','nyx_post_reports'] loop
     if to_regclass('public.'||candidate) is not null then
