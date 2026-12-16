@@ -3,6 +3,9 @@ name: Deploy Nyx image-handler to Supabase
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -13,11 +16,7 @@ jobs:
         uses: supabase/setup-cli@v1
         with:
           version: 2.67.0
-      - name: Link project
-        run: supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       - name: Deploy image-handler
-        run: supabase functions deploy image-handler --no-verify-jwt
+        run: supabase functions deploy image-handler --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" --no-verify-jwt
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
