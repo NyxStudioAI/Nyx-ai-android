@@ -33,6 +33,10 @@ jobs:
           cd android-source/NyxAI_Android
           echo "=== Gradle files ==="
           find . -maxdepth 3 -type f \( -name 'build.gradle' -o -name 'build.gradle.kts' -o -name 'gradle.properties' \) -print
+          echo "=== app/build.gradle ==="
+          cat app/build.gradle
+          echo "=== Root build.gradle ==="
+          cat build.gradle
           echo "=== Android SDK and ABI settings ==="
           grep -RniE 'minSdk|targetSdk|compileSdk|abiFilters|ndk[[:space:]]*\{|splits[[:space:]]*\{|versionCode|versionName' app build.gradle settings.gradle gradle.properties 2>/dev/null || true
           echo "=== Manifest ==="
