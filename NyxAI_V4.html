@@ -633,7 +633,10 @@ body:not(.chat-mode) main{padding-bottom:100px}
 <section id="imagegen" class="hidden">
  <h1>Generador de imágenes</h1><p class="muted">Crea ilustraciones y guarda tus resultados en una galería privada.</p>
  <div class="card">
-  <label for="nyxImagePrompt">Describe la imagen</label><textarea id="nyxImagePrompt" maxlength="1200" placeholder="Una ilustración anime de una estudiante con cabello violeta..."></textarea>
+  <label for="nyxImageMode">Modo de generación</label><select id="nyxImageMode" onchange="updateNyxImageMode()"><option value="normal">Normal · Anime</option><option value="adult">Adulto +18 · Eroq Uncensored</option></select>
+  <label id="nyxAdultConfirmLabel" class="hidden"><input id="nyxAdultConfirm" type="checkbox" style="width:auto;margin-right:7px"> Confirmo que tengo 18 años o más y que los personajes representados son adultos.</label>
+  <div class="notice" id="nyxImageModeNotice">Modo normal: ilustraciones anime y escenas generales.</div>
+  <label for="nyxImagePrompt">Describe la imagen</label><textarea id="nyxImagePrompt" maxlength="1200" placeholder="Una ilustración anime de una estudiante adulta con cabello violeta..."></textarea>
   <label for="nyxImageStyle">Estilo</label><select id="nyxImageStyle"><option value="anime">Anime</option><option value="manga">Manga</option><option value="fantasy">Fantasía</option><option value="pastel">Pastel</option><option value="cyberpunk">Cyberpunk</option></select>
   <button class="btn primary" id="nyxGenerateImageBtn" onclick="generateNyxImage()">Generar imagen</button>
   <div id="nyxImageStatus" class="muted" aria-live="polite"></div><div id="nyxImagePreview"></div>
@@ -1675,14 +1678,28 @@ async function toggleNyxCommunityFavorite(postId,button){if(!sb||!nyxSession)ret
 async function rateNyxCommunityPost(postId,rating){if(!sb||!nyxSession||!Number.isInteger(rating)||rating<1||rating>5)return;const {error}=await sb.from('nyx_v4_community_ratings').upsert({user_id:nyxSession.user.id,post_id:postId,rating},{onConflict:'user_id,post_id'});if(error)alert('No se pudo guardar la valoración: '+error.message);else alert('Valoración guardada.')}
 async function reportNyxCommunityPost(postId){if(!sb||!nyxSession)return;const reason=prompt('Describe brevemente el motivo de la denuncia:');if(!reason||!reason.trim())return;const {error}=await sb.from('nyx_v4_community_reports').insert({post_id:postId,reporter_id:nyxSession.user.id,reason:reason.trim()});if(error)alert('No se pudo enviar la denuncia: '+error.message);else alert('Denuncia enviada para revisión.')}
 
-// --- Generador: la clave de Cloudflare permanece en los secretos del servidor ---
+// --- Generador: eroq para anime y modo adulto; la clave solo vive en Supabase ---
+function updateNyxImageMode(){
+ const adult=document.getElementById('nyxImageMode')?.value==='adult';
+ document.getElementById('nyxAdultConfirmLabel')?.classList.toggle('hidden',!adult);
+ document.getElementById('nyxImageModeNotice').textContent=adult
+  ? 'Modo +18: solo personajes ficticios claramente adultos. Prohibido cualquier menor o persona real identificable.'
+  : 'Modo normal: ilustraciones anime, romance, fantasía y escenas generales.';
+}
 async function generateNyxImage(){
- const status=document.getElementById('nyxImageStatus'),btn=document.getElementById('nyxGenerateImageBtn'),promptText=document.getElementById('nyxImagePrompt').value.trim(),style=document.getElementById('nyxImageStyle').value;
+ const status=document.getElementById('nyxImageStatus'),btn=document.getElementById('nyxGenerateImageBtn'),promptText=document.getElementById('nyxImagePrompt').value.trim(),style=document.getElementById('nyxImageStyle').value,mode=document.getElementById('nyxImageMode').value,adultConfirmed=document.getElementById('nyxAdultConfirm')?.checked===true;
  if(!sb||!nyxSession){status.textContent='Inicia sesión para generar y guardar imágenes.';return}
  if(promptText.length<4){status.textContent='Escribe una descripción más completa.';return}
- btn.disabled=true;status.textContent='Generando… puede tardar unos segundos.';
- try{const {data,error}=await sb.functions.invoke('image-handler',{body:{prompt:promptText,style}});if(error)throw error;if(!data?.image_url&&!data?.url)throw Error(data?.error||'El servidor no devolvió una URL de imagen.');const url=data.image_url||data.url;document.getElementById('nyxImagePreview').innerHTML='';const img=document.createElement('img');img.src=url;img.alt='Imagen generada';img.style.maxWidth='100%';img.style.borderRadius='14px';document.getElementById('nyxImagePreview').append(img);status.textContent='Imagen generada y guardada.';await loadNyxImageGallery();}
- catch(e){status.textContent='No se pudo generar la imagen: '+(e.message||String(e));}
+ if(mode==='adult'&&!adultConfirmed){status.textContent='Confirma que tienes 18 años o más para usar el modo adulto.';return}
+ btn.disabled=true;status.textContent='Enviando a eroq y esperando la generación…';
+ try{
+  const {data,error}=await sb.functions.invoke('image-handler',{body:{prompt:promptText,style,mode,adultConfirmed}});
+  if(error)throw error;if(!data?.image_url)throw Error(data?.error||'El servidor no devolvió una URL de imagen.');
+  const preview=document.getElementById('nyxImagePreview');preview.innerHTML='';
+  const img=document.createElement('img');img.src=data.image_url;img.alt='Imagen generada';img.style.maxWidth='100%';img.style.borderRadius='14px';preview.append(img);
+  status.textContent='Imagen generada y guardada. Modelo: '+data.model+(data.credits_spent?' · '+data.credits_spent+' créditos':'');
+  await loadNyxImageGallery();
+ }catch(e){status.textContent='No se pudo generar la imagen: '+(e.message||String(e));}
  finally{btn.disabled=false}
 }
 async function loadNyxImageGallery(){const root=document.getElementById('nyxImageGallery');if(!root)return;if(!sb||!nyxSession){root.textContent='Inicia sesión para ver tu galería privada.';return}root.textContent='Cargando galería…';const {data:rows,error}=await sb.from('nyx_generated_images').select('id,storage_path,prompt,style,created_at').eq('user_id',nyxSession.user.id).order('created_at',{ascending:false}).limit(50);if(error){root.textContent='No se pudo cargar la galería: '+error.message;return}root.innerHTML='';if(!rows?.length){root.textContent='Todavía no generaste imágenes.';return}for(const row of rows){const {data:link,error:linkError}=await sb.storage.from('nyx-images').createSignedUrl(row.storage_path,3600);if(linkError)continue;const card=document.createElement('div');card.className='admin-user';const img=document.createElement('img');img.src=link.signedUrl;img.alt=row.prompt||'Imagen generada';img.loading='lazy';img.style.width='100%';img.style.borderRadius='10px';const caption=document.createElement('p');caption.className='muted';caption.textContent=(row.style||'')+' · '+(row.prompt||'').slice(0,100);const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=()=>deleteNyxGeneratedImage(row.id,row.storage_path);card.append(img,caption,del);root.append(card)}}
