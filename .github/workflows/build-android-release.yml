@@ -159,13 +159,13 @@ jobs:
             --key-pass env:NYX_KEY_PASSWORD \
             --out "$RUNNER_TEMP/Nyx-AI-V4.0.1.apk" \
             "$RUNNER_TEMP/nyx-aligned.apk"
-          "$BUILD_TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Nyx-AI-Release.apk"
-          test "$(stat -c%s "$RUNNER_TEMP/Nyx-AI-Release.apk")" -gt 50000
+          "$BUILD_TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Nyx-AI-V4.0.1.apk"
+          test "$(stat -c%s "$RUNNER_TEMP/Nyx-AI-V4.0.1.apk")" -gt 50000
 
       - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
         with:
           name: Nyx-AI-V4.0.1-Android-APK
-          path: ${{ runner.temp }}/Nyx-AI-Release.apk
+          path: ${{ runner.temp }}/Nyx-AI-V4.0.1.apk
           if-no-files-found: error
           retention-days: 90
