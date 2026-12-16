@@ -53,6 +53,67 @@ jobs:
           mkdir -p "$PROJECT_DIR/app/src/main/assets"
           cp NyxAI_V4.html "$PROJECT_DIR/app/src/main/assets/index.html"
           echo "ANDROID_PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android-source/NyxAI_Android/app/src/main/java/com/nyxai/app/MainActivity.java")
+          s = p.read_text()
+          field = "    private WebView webView;\\n"
+          if "NYX_FILE_CHOOSER_REQUEST" not in s:
+              if field not in s:
+                  raise SystemExit("No se encontró el campo WebView en MainActivity.java")
+              s = s.replace(field, field + """    private android.webkit.ValueCallback<android.net.Uri[]> nyxFilePathCallback;
+              private static final int NYX_FILE_CHOOSER_REQUEST = 4107;
+          """, 1)
+          old = "        settings.setAllowContentAccess(false);"
+          if old in s:
+              s = s.replace(old, "        settings.setAllowContentAccess(true);", 1)
+          old_client = "        webView.setWebChromeClient(new WebChromeClient());"
+          new_client = """        webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView view,
+                              android.webkit.ValueCallback<android.net.Uri[]> callback,
+                              WebChromeClient.FileChooserParams params) {
+                          if (nyxFilePathCallback != null) nyxFilePathCallback.onReceiveValue(null);
+                          nyxFilePathCallback = callback;
+                          try {
+                              startActivityForResult(params.createIntent(), NYX_FILE_CHOOSER_REQUEST);
+                              return true;
+                          } catch (android.content.ActivityNotFoundException e) {
+                              nyxFilePathCallback = null;
+                              return false;
+                          }
+                      }
+                  });"""
+          if old_client in s:
+              s = s.replace(old_client, new_client, 1)
+          elif "NYX_FILE_CHOOSER_REQUEST" not in s:
+              raise SystemExit("No se encontró WebChromeClient para habilitar el selector")
+          result_marker = "    @Override\\n    public void onBackPressed()"
+          result_method = """    @Override
+              protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+                  if (requestCode == NYX_FILE_CHOOSER_REQUEST) {
+                      android.net.Uri[] result = null;
+                      if (resultCode == RESULT_OK && data != null) {
+                          android.net.Uri uri = data.getData();
+                          if (uri != null) result = new android.net.Uri[]{uri};
+                      }
+                      if (nyxFilePathCallback != null) {
+                          nyxFilePathCallback.onReceiveValue(result);
+                          nyxFilePathCallback = null;
+                      }
+                      return;
+                  }
+                  super.onActivityResult(requestCode, resultCode, data);
+              }
+
+          """
+          if "protected void onActivityResult(int requestCode" not in s:
+              if result_marker not in s:
+                  raise SystemExit("No se encontró el punto para insertar onActivityResult")
+              s = s.replace(result_marker, result_method + result_marker, 1)
+          p.write_text(s)
+          print("Selector de imágenes Android habilitado en MainActivity.java")
+          PY
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
