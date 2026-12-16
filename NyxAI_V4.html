@@ -1326,7 +1326,7 @@ async function refreshNyxAccount(){
  const user=nyxSession.user;
  try{await loadNyxAccountData(user.id)}catch(e){const status=document.getElementById('profileStatus');if(status)status.textContent='No se pudieron cargar tus datos privados. Ejecuta primero supabase/NYX_V4_PRIVATE_ACCOUNT_DATA.sql. Detalle: '+(e.message||e);return}
  if(!nyxSession||nyxSession.user.id!==user.id)return;
- let {data:profile,error}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio').eq('id',user.id).maybeSingle();
+ let {data:profile,error}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio,is_private').eq('id',user.id).maybeSingle();
  if(error){document.getElementById('profileStatus').textContent='La autenticación funciona, pero falta ejecutar el SQL de configuración de Supabase. Después vuelve a iniciar sesión.';return}
  if(!profile){document.getElementById('profileStatus').textContent='Tu cuenta se creó. No se encontró todavía el perfil automático; ejecuta el SQL de Supabase y vuelve a iniciar sesión.';return}
  nyxProfile=profile;
