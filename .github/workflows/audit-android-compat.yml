@@ -1,0 +1,45 @@
+name: Nyx AI V4.1 Android Compatibility Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "feature/nyx-v4.1-android-compat"
+    paths:
+      - ".github/workflows/audit-android-compat.yml"
+      - "NyxAI_Android_Project.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare Java and Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract and inspect Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -q NyxAI_Android_Project.zip -d android-source
+          cd android-source/NyxAI_Android
+          echo "=== Gradle files ==="
+          find . -maxdepth 3 -type f \( -name 'build.gradle' -o -name 'build.gradle.kts' -o -name 'gradle.properties' \) -print
+          echo "=== Android SDK and ABI settings ==="
+          grep -RniE 'minSdk|targetSdk|compileSdk|abiFilters|ndk[[:space:]]*\{|splits[[:space:]]*\{|versionCode|versionName' app build.gradle settings.gradle gradle.properties 2>/dev/null || true
+          echo "=== Manifest ==="
+          if [ -f app/src/main/AndroidManifest.xml ]; then
+            sed -n '1,220p' app/src/main/AndroidManifest.xml
+          fi
+          echo "=== Native source files ==="
+          find app/src/main -type f \( -name '*.java' -o -name '*.kt' \) -print
+          echo "=== Project structure ==="
+          find . -maxdepth 3 -type f | sort | head -100
