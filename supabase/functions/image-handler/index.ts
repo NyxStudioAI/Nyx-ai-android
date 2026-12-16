@@ -53,21 +53,25 @@ Deno.serve(async (req) => {
       },
     );
     const cfData = await cfResponse.json().catch(() => null);
-    if (!cfResponse.ok || !cfData?.success || !cfData?.result?.image) {
+    const imageBase64 = typeof cfData?.result === "string" ? cfData.result : cfData?.result?.image;
+    if (!cfResponse.ok || !cfData?.success || typeof imageBase64 !== "string") {
       console.error("Cloudflare image generation failed:", cfResponse.status, cfData?.errors);
       return json({ error: "Cloudflare no pudo generar la imagen. Revisa el token, los permisos y la cuota de Workers AI." }, 502);
     }
 
-    const binary = atob(cfData.result.image);
+    const binary = atob(imageBase64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
     const admin = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const storagePath = `${user.id}/${crypto.randomUUID()}.png`;
+    const isPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+    const contentType = isPng ? "image/png" : "image/jpeg";
+    const extension = isPng ? "png" : "jpg";
+    const storagePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await admin.storage.from("nyx-images").upload(storagePath, bytes, {
-      contentType: "image/png",
+      contentType,
       upsert: false,
     });
     if (uploadError) {
