@@ -28,7 +28,7 @@ create index if not exists nyx_generated_images_user_created_idx
   on public.nyx_generated_images (user_id, created_at desc);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('nyx-images', 'nyx-images', false, 10485760, array['image/png'])
+values ('nyx-images', 'nyx-images', false, 10485760, array['image/png','image/jpeg'])
 on conflict (id) do update set
   public = false,
   file_size_limit = 10485760,
