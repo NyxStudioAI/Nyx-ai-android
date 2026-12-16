@@ -132,3 +132,19 @@ $$;
 revoke all on function public.nyx_discover_public_profiles(text,text,integer) from public, anon;
 grant execute on function public.nyx_discover_public_profiles(text,text,integer) to authenticated;
 
+
+create or replace function public.nyx_list_my_blocked_profiles()
+returns table (id uuid, display_name text, avatar_url text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.id, coalesce(nullif(p.display_name,''),'Usuario')::text, p.avatar_url::text
+  from public.user_blocks b
+  join public.profiles p on p.id = b.blocked_id
+  where b.blocker_id = auth.uid()
+  order by p.display_name;
+$$;
+revoke all on function public.nyx_list_my_blocked_profiles() from public, anon;
+grant execute on function public.nyx_list_my_blocked_profiles() to authenticated;
