@@ -51,10 +51,10 @@ jobs:
           import re
           p = Path("android-source/NyxAI_Android/app/build.gradle")
           s = p.read_text()
-          if not re.search(r"minSdk\\s+23", s):
+          if not re.search(r"minSdk\s+23", s):
               raise SystemExit("La versión mínima cambió inesperadamente; revisar compatibilidad antes de compilar.")
-          s, n1 = re.subn(r"versionCode\\s+\\d+", "versionCode 2", s, count=1)
-          s, n2 = re.subn(r"versionName\\s+['\"][^'\"]+['\"]", "versionName '4.1.0'", s, count=1)
+          s, n1 = re.subn(r"versionCode\s+\d+", "versionCode 2", s, count=1)
+          s, n2 = re.subn(r"versionName\s+['\"][^'\"]+['\"]", "versionName '4.1.0'", s, count=1)
           if n1 != 1 or n2 != 1:
               raise SystemExit("No se pudieron actualizar versionCode/versionName.")
           p.write_text(s)
