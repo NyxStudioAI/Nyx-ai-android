@@ -216,6 +216,7 @@ body:not(.chat-mode) main{padding-bottom:100px}
 <nav class="nyx-nav" aria-label="Navegación principal">
 <button class="active" data-tab="home" title="Inicio" aria-label="Inicio"><span>⌖</span></button>
 <button data-tab="profile" title="Mi perfil" aria-label="Mi perfil"><span>●</span></button>
+<button data-tab="people" title="Encontrar usuarios" aria-label="Encontrar usuarios"><span>♧</span></button>
 <button data-tab="connection" title="Conectar sistema" aria-label="Conectar sistema"><span>↔</span></button>
 <button data-tab="admin" id="adminNavBtn" class="hidden" title="Administración" aria-label="Administración"><span>♜</span></button>
 <button data-tab="scenes" class="nav-create" title="Escenas y crear" aria-label="Escenas y crear"><span>＋</span></button>
@@ -344,7 +345,7 @@ body:not(.chat-mode) main{padding-bottom:100px}
  </div>
 
  <div class="card" id="profileSocialCard">
-  <h2 style="margin-top:0">👥 Comunidad</h2>
+  <h2 style="margin-top:0">👥 Tu comunidad</h2>
   <div class="row">
    <div class="grow"><strong id="followersCount">0</strong><div class="muted">Seguidores</div></div>
    <div class="grow"><strong id="followingCount">0</strong><div class="muted">Siguiendo</div></div>
@@ -353,21 +354,34 @@ body:not(.chat-mode) main{padding-bottom:100px}
    <button class="btn grow" onclick="showNyxFollowList('followers')">Ver seguidores</button>
    <button class="btn grow" onclick="showNyxFollowList('following')">Ver seguidos</button>
   </div>
-  <h3>Encontrar personas</h3>
-  <input id="followSearchInput" maxlength="40" placeholder="Buscar por nombre visible">
-  <button class="btn" onclick="searchNyxPeople()">Buscar</button>
-  <div id="followSearchResults" class="muted">Busca personas para seguirlas.</div>
-  <div id="followListResults"></div>
-  <p class="muted" id="followStatus">La función social necesita habilitar su tabla y políticas en Supabase.</p>
+  <button class="btn primary" style="width:100%;margin-top:10px" onclick="showTab('people')">Explorar usuarios</button>
+  <p class="muted" id="followStatus">Tu comunidad aparecerá aquí.</p>
  </div>
  <h2>Editar perfil</h2>
  <label>Nombre visible</label><input id="profileNameInput" maxlength="40" placeholder="Tu nombre">
  <label>Foto de perfil (JPG, PNG, WEBP, GIF)</label><input id="profileImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
  <label for="profileBioInput">Tu biografía (máximo 300 caracteres)</label><textarea id="profileBioInput" maxlength="300" placeholder="Cuéntales a los demás un poco sobre ti..."></textarea><div class="muted" id="bioCounter">0/300</div>
+ <label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="profilePrivateInput" type="checkbox" style="width:auto"> Perfil privado (no aparecerás en el buscador)</label>
  <div class="notice">Tus insignias de rango se muestran automáticamente según los permisos de tu cuenta. VIP, Especial y Verificado se asignan desde administración.</div>
  <div class="row"><button class="btn primary grow" onclick="saveNyxProfile()">Guardar perfil</button><button class="btn danger" onclick="signOutNyx()">Cerrar sesión</button></div>
  <p class="muted" id="profileStatus"></p>
 </div>
+</section>
+<section id="people" class="hidden">
+ <h1>Encontrar usuarios</h1>
+ <p class="muted">Descubre creadores de Nyx, conoce sus perfiles y encuentra nuevas historias.</p>
+ <div class="card">
+  <label for="followSearchInput">Buscar por nombre o biografía</label>
+  <div class="row"><input id="followSearchInput" maxlength="40" placeholder="Escribe un nombre..." style="flex:1"><button class="btn primary" onclick="searchNyxPeople()">Buscar</button></div>
+  <label for="peopleFilter">Mostrar</label>
+  <select id="peopleFilter" onchange="searchNyxPeople()">
+   <option value="all">Todos los usuarios</option><option value="verified">Usuarios verificados</option><option value="staff">Equipo de Nyx</option><option value="popular">Más seguidos</option>
+  </select>
+  <div class="row" style="margin-top:10px"><button class="btn grow" onclick="showNyxFollowList('followers')">Mis seguidores</button><button class="btn grow" onclick="showNyxFollowList('following')">Mis seguidos</button><button class="btn grow" onclick="loadNyxBlockedUsers()">Bloqueados</button></div>
+  <p class="muted" id="followStatus">Inicia sesión para descubrir usuarios.</p>
+ </div>
+ <div id="followSearchResults" class="grid" aria-live="polite"></div>
+ <div class="card" id="followListResults"></div>
 </section>
 <section id="connection" class="hidden">
 <h1>Conectar sistema</h1>
@@ -699,7 +713,7 @@ function persist(){
  if(accountDataReady&&nyxSession&&nyxSession.user.id===accountDataUserId){saveAccountCache();scheduleNyxCloudSave();scheduleGlobalCharacterSync()}
  renderAll();
 }
-function showTab(tab){if(tab==='club'&&!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de la cuenta Propietaria verificada.');tab='profile'}document.body.classList.toggle('chat-mode',tab==='chat');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='chat')renderChat();if(tab==='club')renderClub();if(tab==='scenes')loadScenes();if(tab==='characters')renderCharacters();if(tab==='memory'){renderMemory();loadAutomaticMemories();}if(tab==='admin'){renderSettings();loadFetishPreferences();}if(tab==='worlds')renderWorlds();if(tab==='community')loadNyxCommunity('all');if(tab==='imagegen')loadNyxImageGallery();if(tab==='profile')refreshNyxAccount();if(tab==='admin')openAdminTab()}
+function showTab(tab){if(tab==='people'&&(!sb||!nyxSession)){alert('Inicia sesión para encontrar usuarios.');tab='profile'}if(tab==='club'&&!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de la cuenta Propietaria verificada.');tab='profile'}document.body.classList.toggle('chat-mode',tab==='chat');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='chat')renderChat();if(tab==='club')renderClub();if(tab==='scenes')loadScenes();if(tab==='characters')renderCharacters();if(tab==='memory'){renderMemory();loadAutomaticMemories();}if(tab==='admin'){renderSettings();loadFetishPreferences();}if(tab==='worlds')renderWorlds();if(tab==='community')loadNyxCommunity('all');if(tab==='imagegen')loadNyxImageGallery();if(tab==='profile')refreshNyxAccount();if(tab==='people')searchNyxPeople();if(tab==='admin')openAdminTab()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 let editingCharacterId=null;
 function resetCharacterForm(){['cName','cPersonality','cAppearance','cBackstory'].forEach(id=>document.getElementById(id).value='');document.getElementById('cFuta').checked=false;editingCharacterId=null;document.getElementById('saveCharacterBtn').textContent='Guardar personaje';document.getElementById('cancelCharacterEditBtn').classList.add('hidden')}
@@ -1312,7 +1326,7 @@ async function refreshNyxAccount(){
  const user=nyxSession.user;
  try{await loadNyxAccountData(user.id)}catch(e){const status=document.getElementById('profileStatus');if(status)status.textContent='No se pudieron cargar tus datos privados. Ejecuta primero supabase/NYX_V4_PRIVATE_ACCOUNT_DATA.sql. Detalle: '+(e.message||e);return}
  if(!nyxSession||nyxSession.user.id!==user.id)return;
- let {data:profile,error}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio').eq('id',user.id).maybeSingle();
+ let {data:profile,error}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio,is_private').eq('id',user.id).maybeSingle();
  if(error){document.getElementById('profileStatus').textContent='La autenticación funciona, pero falta ejecutar el SQL de configuración de Supabase. Después vuelve a iniciar sesión.';return}
  if(!profile){document.getElementById('profileStatus').textContent='Tu cuenta se creó. No se encontró todavía el perfil automático; ejecuta el SQL de Supabase y vuelve a iniciar sesión.';return}
  nyxProfile=profile;
@@ -1323,6 +1337,7 @@ async function refreshNyxAccount(){
  document.getElementById('profileEmailLabel').textContent=user.email;
  document.getElementById('profileNameInput').value=profile?.display_name||'';
  document.getElementById('profileBioInput').value=profile?.bio||'';
+  if(document.getElementById('profilePrivateInput'))document.getElementById('profilePrivateInput').checked=!!profile?.is_private;
  updateProfileBioPreview();
  renderProfileBadges(profile);
  const avatar=document.getElementById('profileAvatar');
@@ -1401,25 +1416,63 @@ async function loadNyxFollowStats(){
 }
 async function searchNyxPeople(){
  const root=document.getElementById('followSearchResults');
- const term=document.getElementById('followSearchInput').value.trim();
- if(!sb||!nyxSession||term.length<2){root.textContent='Escribe al menos 2 letras para buscar.';return}
- root.textContent='Buscando…';
- const {data,error}=await sb.rpc('nyx_search_public_profiles',{p_search:term,p_ids:null});
- if(error){root.textContent='No se pudo buscar. Ejecuta el SQL social y revisa Supabase.';return}
- if(!data?.length){root.textContent='No se encontraron personas.';return}
+ const term=(document.getElementById('followSearchInput')?.value||'').trim();
+ const filter=document.getElementById('peopleFilter')?.value||'all';
+ if(!root||!sb||!nyxSession){if(root)root.textContent='Inicia sesión para descubrir usuarios.';return}
+ root.textContent='Buscando usuarios…';
+ const {data,error}=await sb.rpc('nyx_discover_public_profiles',{p_search:term,p_filter:filter,p_limit:40});
+ if(error){root.textContent='No se pudo buscar. Ejecuta supabase/NYX_V4_FIND_USERS_V2.sql. Detalle: '+error.message;return}
+ if(!data?.length){root.textContent='No se encontraron usuarios. Prueba otro nombre o filtro.';return}
  root.innerHTML='';
- for(const person of data){
-  const row=document.createElement('div');row.className='row';row.style.margin='10px 0';
-  const info=document.createElement('div');info.className='grow';
+ data.forEach(person=>{
+  const card=document.createElement('article');card.className='admin-user';card.style.padding='13px';card.style.background='#17131e';card.style.border='1px solid #49345f';card.style.borderRadius='14px';card.style.minWidth='0';
+  const head=document.createElement('div');head.className='row';head.style.alignItems='center';
+  const avatar=document.createElement('div');avatar.className='avatar';avatar.style.width='48px';avatar.style.height='48px';avatar.style.flexShrink='0';
+  if(person.avatar_url){const img=document.createElement('img');img.src=person.avatar_url;img.alt='';img.className='profile-photo';avatar.textContent='';avatar.append(img)}else avatar.textContent=(person.display_name||'U').slice(0,1).toUpperCase();
+  const info=document.createElement('div');info.className='grow';info.style.minWidth='0';
   const name=document.createElement('strong');name.textContent=person.display_name||'Usuario';
-  const bio=document.createElement('div');bio.className='muted';bio.textContent=person.bio||'';
-  info.append(name,bio);
-  const btn=document.createElement('button');btn.className='btn';btn.textContent='Seguir';
-  btn.onclick=()=>toggleNyxFollow(person.id,true,btn);
-  row.append(info,btn);root.append(row);
-  const {data:existing}=await sb.from('user_follows').select('follower_id').eq('follower_id',nyxSession.user.id).eq('following_id',person.id).maybeSingle();
-  if(existing){btn.textContent='Dejar de seguir';btn.onclick=()=>toggleNyxFollow(person.id,false,btn)}
- }
+  const role=document.createElement('div');role.className='muted';role.textContent=person.role==='owner'?'Propietaria':person.role==='admin'?'Administración':person.role==='moderator'?'Moderación':'Miembro';
+  info.append(name,role);head.append(avatar,info);card.append(head);
+  if(person.badges){let badgeValues=person.badges;try{if(typeof badgeValues==='string')badgeValues=JSON.parse(badgeValues)}catch{}const badgeText=Array.isArray(badgeValues)?badgeValues.join(' · '):typeof badgeValues==='object'?Object.values(badgeValues).filter(Boolean).join(' · '):String(badgeValues);if(badgeText){const badges=document.createElement('div');badges.className='muted';badges.style.color='#d8baff';badges.textContent=badgeText;card.append(badges)}}
+  const bio=document.createElement('p');bio.className='muted';bio.style.whiteSpace='pre-wrap';bio.style.overflowWrap='anywhere';bio.textContent=person.bio||'Este usuario todavía no escribió una biografía.';card.append(bio);
+  const stats=document.createElement('div');stats.className='muted';stats.textContent=String(person.followers_count||0)+' seguidores · '+String(person.following_count||0)+' siguiendo';card.append(stats);
+  const actions=document.createElement('div');actions.className='row';actions.style.marginTop='10px';
+  const follow=document.createElement('button');follow.className='btn primary grow';follow.textContent=person.is_following?'Dejar de seguir':'Seguir';follow.onclick=()=>toggleNyxFollow(person.id,!person.is_following,follow);actions.append(follow);
+  const block=document.createElement('button');block.className='btn';block.textContent='Bloquear';block.onclick=()=>blockNyxUser(person.id,person.display_name);actions.append(block);
+  const report=document.createElement('button');report.className='btn';report.textContent='⋯';report.title='Denunciar usuario';report.setAttribute('aria-label','Denunciar usuario');report.onclick=()=>reportNyxUser(person.id,person.display_name);actions.append(report);
+  card.append(actions);root.append(card);
+ });
+}
+async function blockNyxUser(targetId,name){
+ if(!sb||!nyxSession||targetId===nyxSession.user.id)return;
+ if(!confirm('¿Bloquear a '+(name||'este usuario')+'? Dejarás de ver su perfil en el buscador.'))return;
+ const {error}=await sb.from('user_blocks').insert({blocker_id:nyxSession.user.id,blocked_id:targetId});
+ if(error){document.getElementById('followStatus').textContent='No se pudo bloquear: '+error.message;return}
+ document.getElementById('followStatus').textContent='Usuario bloqueado.';
+ await searchNyxPeople();
+}
+async function loadNyxBlockedUsers(){
+ const root=document.getElementById('followSearchResults');
+ if(!sb||!nyxSession)return;
+ root.textContent='Cargando bloqueados…';
+ const {data:people,error}=await sb.rpc('nyx_list_my_blocked_profiles');
+ if(error){root.textContent='No se pudo cargar la lista: '+error.message;return}
+ if(!people?.length){root.textContent='No tienes usuarios bloqueados.';return}
+ root.innerHTML='';
+ people.forEach(p=>{
+  const row=document.createElement('div');row.className='admin-user';
+  const label=document.createElement('strong');label.textContent=p.display_name||'Usuario bloqueado';
+  const btn=document.createElement('button');btn.className='btn';btn.textContent='Desbloquear';btn.onclick=async()=>{const {error:e}=await sb.from('user_blocks').delete().eq('blocker_id',nyxSession.user.id).eq('blocked_id',p.id);if(e){alert('No se pudo desbloquear: '+e.message);return}loadNyxBlockedUsers()};
+  row.append(label,btn);root.append(row);
+ });
+}
+async function reportNyxUser(targetId,name){
+ if(!sb||!nyxSession||targetId===nyxSession.user.id)return;
+ const reason=prompt('¿Por qué quieres denunciar a '+(name||'este usuario')+'?\nEscribe: acoso, spam, contenido inapropiado u otro motivo.');
+ if(!reason||!reason.trim())return;
+ const details=prompt('Detalles adicionales (opcional):')||'';
+ const {error}=await sb.from('nyx_user_reports').insert({reporter_id:nyxSession.user.id,reported_id:targetId,reason:reason.trim().slice(0,80),details:details.trim().slice(0,1000)});
+ document.getElementById('followStatus').textContent=error?'No se pudo enviar la denuncia: '+error.message:'Denuncia enviada. Gracias por ayudar a mantener segura la comunidad.';
 }
 async function toggleNyxFollow(targetId,shouldFollow,button){
  if(!sb||!nyxSession||targetId===nyxSession.user.id)return;
@@ -1474,7 +1527,10 @@ async function saveNyxProfile(){
   // No solicitamos .select() en el UPDATE: así no dependemos de una política SELECT adicional para recibir la fila actualizada.
   const {error:updateError}=await sb.from('profiles').update({display_name:display,avatar_url:avatarUrl,bio}).eq('id',nyxSession.user.id);
   if(updateError)throw updateError;
-  const {data:verified,error:readError}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio').eq('id',nyxSession.user.id).maybeSingle();
+  const isPrivate=!!document.getElementById('profilePrivateInput')?.checked;
+  const {error:privacyError}=await sb.from('profiles').update({is_private:isPrivate}).eq('id',nyxSession.user.id);
+  if(privacyError)throw privacyError;
+  const {data:verified,error:readError}=await sb.from('profiles').select('id,email,display_name,avatar_url,badges,role,bio,is_private').eq('id',nyxSession.user.id).maybeSingle();
   if(readError)throw readError;
   if(!verified)throw new Error('No se encontró tu perfil después de guardar. Revisa que la política RLS permita actualizar la fila cuyo id coincide con auth.uid().');
   if((verified.bio||'')!==bio || (verified.display_name||'')!==display || (verified.avatar_url||null)!==(avatarUrl||null))
