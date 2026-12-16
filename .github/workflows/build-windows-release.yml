@@ -1,4 +1,4 @@
-name: Build Nyx AI Windows Release EXE
+name: Build Nyx AI V4.0.1 Windows Release EXE
 
 on:
   workflow_dispatch:
@@ -33,7 +33,7 @@ jobs:
           @'
           {
             "name": "nyx-ai-desktop",
-            "version": "4.0.0",
+            "version": "4.0.1",
             "private": true,
             "description": "Nyx AI desktop app",
             "main": "electron/main.cjs",
@@ -52,6 +52,7 @@ jobs:
               "directories": { "output": "dist" },
               "files": ["electron/**/*", "www/**/*", "package.json"],
               "win": {
+                "icon": "nyx.ico",
                 "target": [{ "target": "nsis", "arch": ["x64"] }],
                 "artifactName": "Nyx-AI-Setup-${version}-${arch}.${ext}"
               },
@@ -87,6 +88,31 @@ jobs:
           });
           '@ | Set-Content -Encoding utf8 desktop-release/electron/main.cjs
 
+      - name: Create Nyx AI violet Windows icon
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $bmp = New-Object System.Drawing.Bitmap 256, 256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::FromArgb(16, 8, 23))
+          $violet = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(170, 111, 235))
+          $pink = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(232, 183, 255))
+          $dark = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(16, 8, 23))
+          $g.FillEllipse($violet, 42, 32, 172, 172)
+          $g.FillEllipse($dark, 92, 5, 150, 150)
+          $g.FillEllipse($pink, 113, 160, 24, 24)
+          $g.FillEllipse($pink, 158, 191, 12, 12)
+          $h = $bmp.GetHicon()
+          $ico = [System.Drawing.Icon]::FromHandle($h)
+          $stream = [System.IO.File]::Create((Join-Path (Get-Location) "desktop-release/nyx.ico"))
+          $ico.Save($stream)
+          $stream.Dispose()
+          $ico.Dispose()
+          $bmp.Dispose()
+          $g.Dispose()
+          Write-Host "Icono Nyx AI generado."
+ 
       - name: Install pinned desktop dependencies
         working-directory: desktop-release
         run: npm install --no-audit --no-fund
@@ -114,7 +140,7 @@ jobs:
       - name: Upload Windows Release installer
         uses: actions/upload-artifact@v4
         with:
-          name: Nyx-AI-Windows-Release
+          name: Nyx-AI-V4.0.1-Windows-EXE
           path: desktop-release/dist/*.exe
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
