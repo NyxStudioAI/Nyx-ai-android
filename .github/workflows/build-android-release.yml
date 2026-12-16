@@ -57,7 +57,7 @@ jobs:
           from pathlib import Path
           p = Path("android-source/NyxAI_Android/app/src/main/java/com/nyxai/app/MainActivity.java")
           s = p.read_text()
-          field = "    private WebView webView;\\n"
+          field = "    private WebView webView;\n"
           if "NYX_FILE_CHOOSER_REQUEST" not in s:
               if field not in s:
                   raise SystemExit("No se encontró el campo WebView en MainActivity.java")
@@ -88,7 +88,7 @@ jobs:
               s = s.replace(old_client, new_client, 1)
           elif "NYX_FILE_CHOOSER_REQUEST" not in s:
               raise SystemExit("No se encontró WebChromeClient para habilitar el selector")
-          result_marker = "    @Override\\n    public void onBackPressed()"
+          result_marker = "    @Override\n    public void onBackPressed()"
           result_method = """    @Override
               protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
                   if (requestCode == NYX_FILE_CHOOSER_REQUEST) {
