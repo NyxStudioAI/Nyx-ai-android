@@ -1433,6 +1433,7 @@ async function searchNyxPeople(){
   const name=document.createElement('strong');name.textContent=person.display_name||'Usuario';
   const role=document.createElement('div');role.className='muted';role.textContent=person.role==='owner'?'Propietaria':person.role==='admin'?'Administración':person.role==='moderator'?'Moderación':'Miembro';
   info.append(name,role);head.append(avatar,info);card.append(head);
+  if(person.badges){let badgeValues=person.badges;try{if(typeof badgeValues==='string')badgeValues=JSON.parse(badgeValues)}catch{}const badgeText=Array.isArray(badgeValues)?badgeValues.join(' · '):typeof badgeValues==='object'?Object.values(badgeValues).filter(Boolean).join(' · '):String(badgeValues);if(badgeText){const badges=document.createElement('div');badges.className='muted';badges.style.color='#d8baff';badges.textContent=badgeText;card.append(badges)}}
   const bio=document.createElement('p');bio.className='muted';bio.style.whiteSpace='pre-wrap';bio.style.overflowWrap='anywhere';bio.textContent=person.bio||'Este usuario todavía no escribió una biografía.';card.append(bio);
   const stats=document.createElement('div');stats.className='muted';stats.textContent=String(person.followers_count||0)+' seguidores · '+String(person.following_count||0)+' siguiendo';card.append(stats);
   const actions=document.createElement('div');actions.className='row';actions.style.marginTop='10px';
@@ -1454,18 +1455,14 @@ async function loadNyxBlockedUsers(){
  const root=document.getElementById('followSearchResults');
  if(!sb||!nyxSession)return;
  root.textContent='Cargando bloqueados…';
- const {data,error}=await sb.from('user_blocks').select('blocked_id').eq('blocker_id',nyxSession.user.id).limit(100);
+ const {data:people,error}=await sb.rpc('nyx_list_my_blocked_profiles');
  if(error){root.textContent='No se pudo cargar la lista: '+error.message;return}
- if(!data?.length){root.textContent='No tienes usuarios bloqueados.';return}
- const ids=data.map(x=>x.blocked_id);
- const {data:people,error:peopleError}=await sb.rpc('nyx_discover_public_profiles',{p_search:'',p_filter:'all',p_limit:100});
- if(peopleError){root.textContent='No se pudieron cargar los perfiles.';return}
+ if(!people?.length){root.textContent='No tienes usuarios bloqueados.';return}
  root.innerHTML='';
- ids.forEach(id=>{
+ people.forEach(p=>{
   const row=document.createElement('div');row.className='admin-user';
-  const p=(people||[]).find(x=>x.id===id);
-  const label=document.createElement('strong');label.textContent=p?.display_name||'Usuario bloqueado';
-  const btn=document.createElement('button');btn.className='btn';btn.textContent='Desbloquear';btn.onclick=async()=>{const {error:e}=await sb.from('user_blocks').delete().eq('blocker_id',nyxSession.user.id).eq('blocked_id',id);if(e){alert('No se pudo desbloquear: '+e.message);return}loadNyxBlockedUsers()};
+  const label=document.createElement('strong');label.textContent=p.display_name||'Usuario bloqueado';
+  const btn=document.createElement('button');btn.className='btn';btn.textContent='Desbloquear';btn.onclick=async()=>{const {error:e}=await sb.from('user_blocks').delete().eq('blocker_id',nyxSession.user.id).eq('blocked_id',p.id);if(e){alert('No se pudo desbloquear: '+e.message);return}loadNyxBlockedUsers()};
   row.append(label,btn);root.append(row);
  });
 }
