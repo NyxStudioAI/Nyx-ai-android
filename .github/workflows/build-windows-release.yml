@@ -1,3 +1,4 @@
+# Rebuild trigger: include the corrected profile-image WebView integration in V4.0.1.
 name: Build Nyx AI V4.0.1 Windows Release EXE
 
 on:
