@@ -344,6 +344,10 @@ body.chat-mode nav.nyx-nav{display:none}
 <div class="card">
 <h2 style="margin-top:0">＋ Nuevo personaje</h2>
 <label>Nombre</label><input id="cName" placeholder="Ej. Yuzuki">
+<label>Avatar del personaje</label><input id="cAvatarFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<div id="cAvatarPreview" class="muted">Sin avatar personalizado.</div>
+<label>Fondo del chat (opcional)</label><input id="cBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+<div id="cBackgroundPreview" class="muted">Si no eliges un fondo, se usará el avatar.</div>
 <label>Personalidad</label><textarea id="cPersonality" placeholder="Tierna, peligrosa, sarcástica..."></textarea>
 <label>Aspecto</label><textarea id="cAppearance" placeholder="Cabello, ojos, ropa, rasgos..."></textarea>
 <label>Historia / contexto</label><textarea id="cBackstory" placeholder="Su pasado, objetivos y relaciones..."></textarea>
@@ -762,18 +766,24 @@ function persist(){
 function showTab(tab){if(tab==='people'&&(!sb||!nyxSession)){alert('Inicia sesión para encontrar usuarios.');tab='profile'}if(tab==='club'&&!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de la cuenta Propietaria verificada.');tab='profile'}document.body.classList.toggle('chat-mode',tab==='chat');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='chat')renderChat();if(tab==='club')renderClub();if(tab==='scenes')loadScenes();if(tab==='characters')renderCharacters();if(tab==='memory'){renderMemory();loadAutomaticMemories();}if(tab==='admin'){renderSettings();loadFetishPreferences();}if(tab==='worlds')renderWorlds();if(tab==='community')loadNyxCommunity('all');if(tab==='imagegen')loadNyxImageGallery();if(tab==='profile')refreshNyxAccount();if(tab==='people')searchNyxPeople();if(tab==='admin')openAdminTab()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 let editingCharacterId=null;
-function resetCharacterForm(){['cName','cPersonality','cAppearance','cBackstory'].forEach(id=>document.getElementById(id).value='');document.getElementById('cFuta').checked=false;editingCharacterId=null;document.getElementById('saveCharacterBtn').textContent='Guardar personaje';document.getElementById('cancelCharacterEditBtn').classList.add('hidden')}
+function resetCharacterForm(){['cName','cPersonality','cAppearance','cBackstory'].forEach(id=>document.getElementById(id).value='');['cAvatarFile','cBackgroundFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});['cAvatarPreview','cBackgroundPreview'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=id==='cAvatarPreview'?'Sin avatar personalizado.':'Si no eliges un fondo, se usará el avatar.'});document.getElementById('cFuta').checked=false;editingCharacterId=null;document.getElementById('saveCharacterBtn').textContent='Guardar personaje';document.getElementById('cancelCharacterEditBtn').classList.add('hidden')}
 function cancelCharacterEdit(){resetCharacterForm()}
-function addCharacter(){
+function readCharacterImage(file){return new Promise((resolve,reject)=>{if(!file){resolve(null);return}if(!/^image\\/(png|jpeg|webp|gif)$/.test(file.type)){reject(new Error('Usa una imagen PNG, JPG, WEBP o GIF.'));return}if(file.size>3*1024*1024){reject(new Error('Cada imagen debe pesar 3 MB o menos.'));return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));reader.readAsDataURL(file)})}
+async function addCharacter(){
  let name=document.getElementById('cName').value.trim();if(!name){alert('Escribe un nombre.');return}
- const fields={name,personality:document.getElementById('cPersonality').value,appearance:document.getElementById('cAppearance').value,backstory:document.getElementById('cBackstory').value,futa:document.getElementById('cFuta').checked,updated_at:new Date().toISOString()};
- if(editingCharacterId!==null){const target=data.characters.find(x=>x.id===editingCharacterId);if(target)Object.assign(target,fields);alert('Ficha del personaje actualizada.')}
- else{data.characters.push({id:Date.now(),...fields});alert('Personaje guardado.')}
- resetCharacterForm();persist();
+ try{
+  const avatarFile=document.getElementById('cAvatarFile')?.files?.[0],backgroundFile=document.getElementById('cBackgroundFile')?.files?.[0];
+  const avatar=await readCharacterImage(avatarFile),background=await readCharacterImage(backgroundFile);
+  const existing=editingCharacterId!==null?data.characters.find(x=>x.id===editingCharacterId):null;
+  const fields={name,personality:document.getElementById('cPersonality').value,appearance:document.getElementById('cAppearance').value,backstory:document.getElementById('cBackstory').value,futa:document.getElementById('cFuta').checked,avatar_url:avatar||existing?.avatar_url||null,background_url:background||existing?.background_url||null,updated_at:new Date().toISOString()};
+  if(existing){Object.assign(existing,fields);alert('Ficha del personaje actualizada.')}
+  else{data.characters.push({id:Date.now(),...fields});alert('Personaje guardado.')}
+  resetCharacterForm();persist();
+ }catch(error){alert(error.message||String(error))}
 }
 function editCharacter(id){
  const c=data.characters.find(x=>x.id===id);if(!c)return;
- editingCharacterId=id;document.getElementById('cName').value=c.name||'';document.getElementById('cPersonality').value=c.personality||'';document.getElementById('cAppearance').value=c.appearance||'';document.getElementById('cBackstory').value=c.backstory||'';document.getElementById('cFuta').checked=!!c.futa;
+ editingCharacterId=id;document.getElementById('cName').value=c.name||'';document.getElementById('cPersonality').value=c.personality||'';document.getElementById('cAppearance').value=c.appearance||'';document.getElementById('cBackstory').value=c.backstory||'';document.getElementById('cFuta').checked=!!c.futa;document.getElementById('cAvatarPreview').innerHTML=c.avatar_url?'<img src="'+escapeHTML(c.avatar_url)+'" alt="Avatar" style="width:64px;height:64px;object-fit:cover;border-radius:50%;">':'Sin avatar personalizado.';document.getElementById('cBackgroundPreview').innerHTML=c.background_url?'<img src="'+escapeHTML(c.background_url)+'" alt="Fondo del chat" style="width:140px;height:78px;object-fit:cover;border-radius:10px;">':'Si no eliges un fondo, se usará el avatar.';
  document.getElementById('saveCharacterBtn').textContent='Guardar cambios';document.getElementById('cancelCharacterEditBtn').classList.remove('hidden');document.getElementById('cName').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function renderCharacters(){
