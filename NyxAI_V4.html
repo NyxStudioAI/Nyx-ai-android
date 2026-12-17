@@ -946,7 +946,11 @@ function renderChat(){
  if(chatRoot){
   chatRoot.classList.toggle('is-scene-chat',!!sceneInfo);
   const backdrop=!sceneInfo?(selected?.background_url||selected?.cover_url||selected?.image_url||selected?.avatar_url||selected?.avatar||''):'';
-  if(backdrop&&/^https?:\/\//i.test(backdrop)){chatRoot.style.backgroundImage='linear-gradient(180deg,rgba(7,7,13,.68),rgba(7,7,13,.94)),url("'+backdrop.replace(/["\\\\]/g,'')+'")';chatRoot.style.backgroundSize='cover';chatRoot.style.backgroundPosition='center';chatRoot.style.backgroundAttachment='fixed'}
+  if(backdrop&&(/^(https?:\\/\\/|data:image\\/(png|jpeg|webp|gif);base64,)/i.test(backdrop))){
+   const safeBackdrop=backdrop.replace(/["\\\\\\\\]/g,'');
+   chatRoot.style.backgroundImage='linear-gradient(180deg,rgba(7,7,13,.48),rgba(7,7,13,.78)),url("'+safeBackdrop+'")';
+   chatRoot.style.backgroundSize='cover';chatRoot.style.backgroundPosition='center';chatRoot.style.backgroundAttachment='scroll';chatRoot.style.backgroundRepeat='no-repeat';
+  }
   else chatRoot.style.backgroundImage='';
  }
  const avatar=document.getElementById('chatHeaderAvatar');
