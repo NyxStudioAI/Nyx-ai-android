@@ -234,6 +234,36 @@ body.chat-mode main{max-width:100%!important;width:100%!important;padding:0 14px
 .chat-options-inner .notice{background:#302b37!important}
 @media(max-width:520px){body.chat-mode main{padding:0 10px 8px!important}#chat .msg{max-width:98%!important}.chat-options{left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}}
 
+
+/* V5: tarjetas compactas inspiradas en las referencias compartidas */
+.scene-grid{display:flex!important;flex-direction:column;gap:12px!important}
+.scene-card{--scene-accent:#8b5cf6;position:relative;display:grid!important;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:92px;padding:12px 14px;background:#141418;border:1px solid #34323b;border-radius:48px;box-shadow:0 5px 18px #0005;overflow:visible}
+.scene-card-cover,.scene-card-no-cover{display:none!important}
+.scene-card:before{content:"✦";width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b77bea,#63339b);color:#fff;font-size:27px;grid-column:1;grid-row:1;box-shadow:0 0 15px #9b65c955}
+.scene-card-body{display:contents}
+.scene-card-title{grid-column:2;grid-row:1;font-size:clamp(15px,3.8vw,21px);margin:0 0 26px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-card-description{display:none}
+.scene-card-tags{grid-column:2;grid-row:1;align-self:center;margin:28px 0 0;display:flex;gap:5px;min-width:0}
+.scene-card-tag{background:transparent;border:0;padding:0;color:#aaa5b2;font-size:12px;white-space:nowrap}
+.scene-card-tag+ .scene-card-tag:before{content:" · ";color:#777}
+.scene-card .scene-author{display:none}
+.scene-card-actions{grid-column:3;grid-row:1;align-self:center;display:flex;gap:4px}
+.scene-card-actions .btn{width:48px;height:42px;min-width:48px;padding:0;border:0;border-radius:24px;background:#e8e8eb;color:#17151a;font-size:0;display:grid;place-items:center}
+.scene-card-actions .btn:after{content:"+";font-size:30px;font-weight:800;line-height:1}
+.scene-card-actions .btn:not(.primary){display:none}
+.scene-card:has(.scene-author.owner){border-color:#d6a62e;box-shadow:0 0 0 1px #d6a62e35,0 5px 18px #0005}
+.scene-card:has(.scene-author.admin){border-color:#e34b58}
+.scene-card:has(.scene-author.moderator){border-color:#8952cf}
+.scene-card .scene-author.owner{background:#493817;border-color:#d6a62e;color:#ffe5a0}
+.scene-card .scene-author.admin{background:#4b2027;border-color:#e34b58;color:#ffd4d8}
+.scene-card .scene-author.moderator{background:#38234f;border-color:#8952cf;color:#e5d2ff}
+#characterList .card{border-radius:36px;background:#151519;border:1px solid #34323b;padding:12px 15px}
+#characterList .avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#b77bea,#63339b)}
+#characterList .row{flex-wrap:nowrap}
+#characterList .row>.grow{flex:1 1 auto}
+#characterList .edit-character{border-radius:22px}
+@media(max-width:420px){.scene-card{grid-template-columns:46px minmax(0,1fr) 42px;gap:9px;padding:10px 11px;min-height:82px}.scene-card:before{width:44px;height:44px;font-size:23px}.scene-card-title{font-size:14px}.scene-card-tag{font-size:10px}.scene-card-actions .btn{width:38px;height:36px;min-width:38px}#characterList .row{gap:7px}#characterList .edit-character,#characterList .delete-character{font-size:10px;padding:7px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1248,7 +1278,7 @@ function renderSceneCards(){
  items.forEach(scene=>{
   const card=document.createElement('article');card.className='scene-card';
   const role=String(scene.creator_role||'user').toLowerCase();
-  const roleInfo=role==='owner'?{label:'👑 Propietaria',cls:'owner',color:'#f3a9c8'}:(['admin','administrator'].includes(role)?{label:'🛡️ Administrador',cls:'admin',color:'#f05b68'}:(['moderator','mod'].includes(role)?{label:'🔨 Moderador',cls:'moderator',color:'#e879b0'}:{label:'✦ Usuario',cls:'user',color:'#9b65c9'}));
+  const roleInfo=role==='owner'?{label:'👑 Propietaria',cls:'owner',color:'#d6a62e'}:(['admin','administrator'].includes(role)?{label:'🛡️ Administrador',cls:'admin',color:'#e34b58'}:(['moderator','mod'].includes(role)?{label:'🔨 Moderador',cls:'moderator',color:'#8952cf'}:{label:'✦ Usuario',cls:'user',color:'#9b65c9'}));
   card.style.setProperty('--scene-accent',roleInfo.color);
   const cover=safeSceneUrl(scene.cover_url);
   if(cover){const img=document.createElement('img');img.className='scene-card-cover';img.alt='Portada de '+scene.title;img.loading='lazy';img.referrerPolicy='no-referrer';img.src=cover;card.appendChild(img)}
