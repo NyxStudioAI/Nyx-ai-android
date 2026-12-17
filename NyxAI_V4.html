@@ -768,7 +768,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.datas
 let editingCharacterId=null;
 function resetCharacterForm(){['cName','cPersonality','cAppearance','cBackstory'].forEach(id=>document.getElementById(id).value='');['cAvatarFile','cBackgroundFile'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});['cAvatarPreview','cBackgroundPreview'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=id==='cAvatarPreview'?'Sin avatar personalizado.':'Si no eliges un fondo, se usará el avatar.'});document.getElementById('cFuta').checked=false;editingCharacterId=null;document.getElementById('saveCharacterBtn').textContent='Guardar personaje';document.getElementById('cancelCharacterEditBtn').classList.add('hidden')}
 function cancelCharacterEdit(){resetCharacterForm()}
-function readCharacterImage(file){return new Promise((resolve,reject)=>{if(!file){resolve(null);return}if(!/^image\\/(png|jpeg|webp|gif)$/.test(file.type)){reject(new Error('Usa una imagen PNG, JPG, WEBP o GIF.'));return}if(file.size>3*1024*1024){reject(new Error('Cada imagen debe pesar 3 MB o menos.'));return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));reader.readAsDataURL(file)})}
+function readCharacterImage(file){return new Promise((resolve,reject)=>{if(!file){resolve(null);return}if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){reject(new Error('Usa una imagen PNG, JPG, WEBP o GIF.'));return}if(file.size>3*1024*1024){reject(new Error('Cada imagen debe pesar 3 MB o menos.'));return}const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('No se pudo leer la imagen.'));reader.readAsDataURL(file)})}
 async function addCharacter(){
  let name=document.getElementById('cName').value.trim();if(!name){alert('Escribe un nombre.');return}
  try{
@@ -946,7 +946,7 @@ function renderChat(){
  if(chatRoot){
   chatRoot.classList.toggle('is-scene-chat',!!sceneInfo);
   const backdrop=!sceneInfo?(selected?.background_url||selected?.cover_url||selected?.image_url||selected?.avatar_url||selected?.avatar||''):'';
-  if(backdrop&&/^https?:\\/\\//i.test(backdrop)){chatRoot.style.backgroundImage='linear-gradient(180deg,rgba(7,7,13,.68),rgba(7,7,13,.94)),url("'+backdrop.replace(/["\\\\]/g,'')+'")';chatRoot.style.backgroundSize='cover';chatRoot.style.backgroundPosition='center';chatRoot.style.backgroundAttachment='fixed'}
+  if(backdrop&&/^https?:\/\//i.test(backdrop)){chatRoot.style.backgroundImage='linear-gradient(180deg,rgba(7,7,13,.68),rgba(7,7,13,.94)),url("'+backdrop.replace(/["\\\\]/g,'')+'")';chatRoot.style.backgroundSize='cover';chatRoot.style.backgroundPosition='center';chatRoot.style.backgroundAttachment='fixed'}
   else chatRoot.style.backgroundImage='';
  }
  const avatar=document.getElementById('chatHeaderAvatar');
