@@ -283,7 +283,9 @@ body.chat-mode nav.nyx-nav{display:none}
 <div class="chat-topbar">
  <button class="chat-back" onclick="showTab(activeSceneIntro?'scenes':'home')" aria-label="Volver">‹</button>
  <div class="chat-person"><div class="chat-avatar" id="chatHeaderAvatar">✦</div><div class="grow"><b id="chatHeaderName">Nyx AI</b><small id="chatHeaderSub">Tu historia · Roleplay</small></div></div>
- <button class="chat-tool" onclick="clearChat()" title="Limpiar conversación">↻</button>
+ <button class="chat-tool" onclick="showTab('characters')" title="Añadir personaje">＋</button>
+ <button class="chat-tool" onclick="speakLatestChatMessage()" title="Escuchar último mensaje">◖))</button>
+ <button class="chat-tool" onclick="clearChat()" title="Reiniciar conversación">↻</button>
 
 </div>
 <details id="chatOptions" class="chat-options">
@@ -915,6 +917,7 @@ ${typeof globalCharactersPrompt==='function'?globalCharactersPrompt(c.id):''}`;
   if(button)button.disabled=false;
  }
 }
+function speakLatestChatMessage(){const latest=[...data.messages].reverse().find(m=>m.role==='assistant'&&(!activeSceneId||String(m.sceneId)===String(activeSceneId)));if(latest)speakChatMessage(latest.text);else alert('Todavía no hay respuestas para reproducir.')}
 function toggleChatOptions(){const panel=document.getElementById('chatOptions');if(!panel)return;panel.open=!panel.open}
 function speakChatMessage(text){if(!('speechSynthesis'in window)){alert('La lectura en voz alta no está disponible en este dispositivo.');return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='es-ES';window.speechSynthesis.speak(utterance)}
 function renderChat(){
@@ -930,7 +933,12 @@ function renderChat(){
  if(headerName)headerName.textContent=sceneInfo?.title||selected?.name||'Nyx AI';
  if(headerSub)headerSub.textContent=sceneInfo?'Escena comunitaria · Roleplay':(selected?.creator_name||selected?.author||'Roleplay individual');
  const chatRoot=document.getElementById('chat');
- if(chatRoot)chatRoot.classList.toggle('is-scene-chat',!!sceneInfo);
+ if(chatRoot){
+  chatRoot.classList.toggle('is-scene-chat',!!sceneInfo);
+  const backdrop=!sceneInfo?(selected?.background_url||selected?.cover_url||selected?.image_url||selected?.avatar_url||selected?.avatar||''):'';
+  if(backdrop&&/^https?:\\/\\//i.test(backdrop)){chatRoot.style.backgroundImage='linear-gradient(180deg,rgba(7,7,13,.68),rgba(7,7,13,.94)),url("'+backdrop.replace(/["\\\\]/g,'')+'")';chatRoot.style.backgroundSize='cover';chatRoot.style.backgroundPosition='center';chatRoot.style.backgroundAttachment='fixed'}
+  else chatRoot.style.backgroundImage='';
+ }
  const avatar=document.getElementById('chatHeaderAvatar');
  if(avatar){
   const avatarSrc=sceneInfo?'':(selected?.avatar_url||selected?.avatar||selected?.image_url||selected?.image||'');
