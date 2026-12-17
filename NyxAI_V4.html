@@ -208,6 +208,47 @@ body:not(.chat-mode) main{padding-bottom:100px}
 
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.grid .admin-user{min-width:0}.grid img{display:block;object-fit:cover;max-height:260px}
+
+/* V5 chat-only layout: scene header, ordered roleplay stream and fixed composer */
+#chat.nyx-chat-screen{height:calc(100dvh - 12px);min-height:540px;display:flex;flex-direction:column;gap:9px;padding:8px 10px 10px;box-sizing:border-box}
+#chat.nyx-chat-screen.hidden{display:none!important}
+#chat .chat-topbar{display:flex;align-items:center;gap:9px;flex-shrink:0;padding:5px 2px}
+#chat .chat-back,#chat .chat-tool{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:#191a27;color:#fff;font-size:24px}
+#chat .chat-person{min-width:0;min-height:56px;border-radius:32px;background:#202331e8;border:1px solid #ffffff22;padding:5px 12px 5px 6px}
+#chat .chat-avatar{width:44px;height:44px;flex:0 0 44px;overflow:hidden}
+#chat .chat-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#chat .chat-person b{font-size:15px}
+#chat .chat-person small{font-size:12px}
+#chat .chat-options{order:2;flex:0 0 auto}
+#chat .chat-options summary{padding:10px 14px;font-size:13px}
+#chat .chatbox{order:3;flex:1 1 auto;height:auto;min-height:130px;overflow-y:auto;overscroll-behavior:contain;padding:14px 12px 20px}
+#chat .scene-chat-intro{background:#171b27eF;border:1px solid #a77ad766;border-radius:18px;padding:16px 17px;margin:3px 0 24px;box-shadow:0 8px 25px #0004}
+#chat .scene-chat-intro strong{display:block;font-size:19px;line-height:1.35;color:#fff}
+#chat .scene-chat-intro p{font-size:15px;line-height:1.55;color:#e0dce8;margin:10px 0}
+#chat .scene-chat-intro small{display:block;color:#c5a5e8;font-size:13px;margin-top:12px}
+#chat .msg-wrap{width:100%;margin:0 0 18px;gap:5px}
+#chat .msg{max-width:94%;padding:13px 15px;border-radius:18px;font-size:15px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere}
+#chat .msg.bot{background:#252839eF;border:1px solid #ffffff18;border-top-left-radius:7px}
+#chat .msg.user{background:#282331eF;border:1px solid #9a70c855;border-top-right-radius:7px}
+#chat .message-tools{display:flex;gap:7px;padding-left:8px}
+#chat .message-tools button{width:29px;height:25px;border:1px solid #ffffff20;border-radius:13px;background:#292b38;color:#c9c4d2;font-size:12px}
+#chat .rewind-message{margin:3px 0 0 7px;border:0;border-radius:18px;background:#2b1c3d;color:#e8d8f7;padding:7px 12px}
+#chat .chat-composer{order:4;flex:0 0 auto;margin:0 0 2px;background:#242936ed;border:1px solid #ffffff28;border-radius:24px;padding:10px 13px 8px;box-shadow:0 8px 28px #0005;backdrop-filter:blur(16px)}
+#chat .chat-composer textarea{min-height:50px;font-size:16px}
+#chat .composer-actions{display:flex;align-items:center;gap:10px}
+#chat .composer-menu{width:39px;height:39px;border:1px solid #ffffff25;border-radius:50%;background:#303342;color:#eee;font-size:21px;line-height:1}
+#chat .composer-bottom{min-height:42px}
+#chat .composer-note{font-size:10px}
+#chat:not(.is-scene-chat) .chat-options{display:none}
+#chat:not(.is-scene-chat) .chat-options[open]{display:block;position:absolute;z-index:30;left:12px;right:12px;bottom:100px;max-height:55vh;overflow:auto;box-shadow:0 12px 35px #000b}
+#chat:not(.is-scene-chat) .chat-options[open] summary{display:none}
+#chat:not(.is-scene-chat) .chat-options[open] .chat-options-inner{padding:12px}
+#chat:not(.is-scene-chat) .chat-options[open] .chat-options-inner{grid-template-columns:1fr 1fr}
+#chat.is-scene-chat .chat-options{display:block}
+#chat.is-scene-chat .chat-options[open]{max-height:45vh;overflow:auto}
+body.chat-mode nav.nyx-nav{display:none}
+@media(max-width:520px){#chat.nyx-chat-screen{height:calc(100dvh - env(safe-area-inset-bottom));padding:6px 9px 8px;gap:8px}#chat .chatbox{padding:12px 9px 18px}#chat .msg{max-width:96%;font-size:14px}#chat .chat-composer{border-radius:23px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -241,9 +282,9 @@ body:not(.chat-mode) main{padding-bottom:100px}
 <section id="chat" class="hidden nyx-chat-screen">
 <div class="chat-topbar">
  <button class="chat-back" onclick="showTab(activeSceneIntro?'scenes':'home')" aria-label="Volver">‹</button>
- <div class="chat-person"><div class="chat-avatar">✦</div><div class="grow"><b id="chatHeaderName">Nyx AI</b><small id="chatHeaderSub">Tu historia · Roleplay</small></div></div>
+ <div class="chat-person"><div class="chat-avatar" id="chatHeaderAvatar">✦</div><div class="grow"><b id="chatHeaderName">Nyx AI</b><small id="chatHeaderSub">Tu historia · Roleplay</small></div></div>
  <button class="chat-tool" onclick="clearChat()" title="Limpiar conversación">↻</button>
- <button class="chat-tool" onclick="document.getElementById('chatOptions').open=!document.getElementById('chatOptions').open" title="Opciones">☰</button>
+
 </div>
 <details id="chatOptions" class="chat-options">
  <summary>Opciones de conversación</summary>
@@ -264,7 +305,7 @@ body:not(.chat-mode) main{padding-bottom:100px}
 <div class="chatbox" id="chatbox"><div class="empty">Tu historia comienza aquí…</div></div>
 <div class="chat-composer">
  <textarea id="chatInput" placeholder="Enviar mensaje…" aria-label="Tu mensaje"></textarea>
- <div class="composer-bottom"><span class="composer-hint">Tu personaje · Nyx AI</span><button class="send-round" onclick="sendMessage()" aria-label="Enviar mensaje">➤</button></div>
+ <div class="composer-bottom"><span class="composer-hint">Tu personaje · Nyx AI</span><div class="composer-actions"><button class="composer-menu" type="button" onclick="toggleChatOptions()" aria-label="Opciones de conversación" title="Opciones">☰</button><button class="send-round" onclick="sendMessage()" aria-label="Enviar mensaje">➤</button></div></div>
  <div class="composer-note">Si la conexión falla, tu mensaje permanecerá disponible para reintentar.</div>
 </div>
 </section>
@@ -874,6 +915,8 @@ ${typeof globalCharactersPrompt==='function'?globalCharactersPrompt(c.id):''}`;
   if(button)button.disabled=false;
  }
 }
+function toggleChatOptions(){const panel=document.getElementById('chatOptions');if(!panel)return;panel.open=!panel.open}
+function speakChatMessage(text){if(!('speechSynthesis'in window)){alert('La lectura en voz alta no está disponible en este dispositivo.');return}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(String(text||''));utterance.lang='es-ES';window.speechSynthesis.speak(utterance)}
 function renderChat(){
  const box=document.getElementById('chatbox');box.innerHTML='';
  const id=chatCharacter.value,wid=chatWorld.value;
@@ -885,11 +928,22 @@ function renderChat(){
  const savedScene=[...indexed].reverse().find(({m})=>m.sceneTitle)?.m;
  const sceneInfo=activeSceneIntro||(savedScene?{title:savedScene.sceneTitle,description:savedScene.sceneDescription,genre:savedScene.sceneGenre}:null);
  if(headerName)headerName.textContent=sceneInfo?.title||selected?.name||'Nyx AI';
- if(headerSub)headerSub.textContent=sceneInfo?'Escena comunitaria · Roleplay':'Tu personaje · Roleplay';
+ if(headerSub)headerSub.textContent=sceneInfo?'Escena comunitaria · Roleplay':(selected?.creator_name||selected?.author||'Roleplay individual');
+ const chatRoot=document.getElementById('chat');
+ if(chatRoot)chatRoot.classList.toggle('is-scene-chat',!!sceneInfo);
+ const avatar=document.getElementById('chatHeaderAvatar');
+ if(avatar){
+  const avatarSrc=sceneInfo?'':(selected?.avatar_url||selected?.avatar||selected?.image_url||selected?.image||'');
+  avatar.innerHTML='';
+  if(avatarSrc){const img=document.createElement('img');img.src=avatarSrc;img.alt='';avatar.appendChild(img)}
+  else avatar.textContent='✦';
+ }
+ const options=document.getElementById('chatOptions');
+ if(options&&!sceneInfo)options.open=false;
  const actions=document.getElementById('sceneChatActions');if(actions)actions.classList.toggle('hidden',!activeSceneId);
  if(sceneInfo){const intro=document.createElement('div');intro.className='scene-chat-intro';const heading=document.createElement('strong');heading.textContent='✦ '+sceneInfo.title;const description=document.createElement('p');description.textContent=sceneInfo.description||'Esta escena no tiene descripción.';intro.append(heading,description);if(sceneInfo.genre){const genre=document.createElement('small');genre.textContent='Género: '+sceneInfo.genre;intro.appendChild(genre)}box.appendChild(intro)}
  if(!indexed.length&&!sceneInfo){box.innerHTML='<div class="empty">Tu historia comienza aquí…</div>';return}
- indexed.forEach(({m,i})=>{const wrap=document.createElement('div');wrap.className='msg-wrap';const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'bot');d.textContent=m.text;wrap.appendChild(d);if(activeSceneId){const rewind=document.createElement('button');rewind.className='btn small rewind-message';rewind.textContent='↶ Rebobinar aquí';rewind.title='Conservar este mensaje y eliminar lo que viene después';rewind.onclick=()=>rewindSceneTo(i);wrap.appendChild(rewind)}box.appendChild(wrap)});
+ indexed.forEach(({m,i})=>{const wrap=document.createElement('div');wrap.className='msg-wrap';const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'bot');d.textContent=m.text;wrap.appendChild(d);if(m.role!=='user'){const tools=document.createElement('div');tools.className='message-tools';const speak=document.createElement('button');speak.type='button';speak.textContent='◖))';speak.title='Leer mensaje en voz alta';speak.setAttribute('aria-label','Leer mensaje en voz alta');speak.onclick=()=>speakChatMessage(m.text);const copy=document.createElement('button');copy.type='button';copy.textContent='▣';copy.title='Copiar mensaje';copy.setAttribute('aria-label','Copiar mensaje');copy.onclick=()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(m.text).catch(()=>{});else{const t=document.createElement('textarea');t.value=m.text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}};tools.append(speak,copy);wrap.appendChild(tools)}if(activeSceneId){const rewind=document.createElement('button');rewind.className='btn small rewind-message';rewind.textContent='↶ Rebobinar aquí';rewind.title='Conservar este mensaje y eliminar lo que viene después';rewind.onclick=()=>rewindSceneTo(i);wrap.appendChild(rewind)}box.appendChild(wrap)});
  box.scrollTop=box.scrollHeight;
 }
 function sceneMessageIndices(){return data.messages.map((m,i)=>({m,i})).filter(({m})=>activeSceneId&&String(m.sceneId)===String(activeSceneId)).map(x=>x.i)}
