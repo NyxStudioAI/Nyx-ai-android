@@ -250,7 +250,7 @@ body.chat-mode nav.nyx-nav{display:none}
 @media(max-width:520px){#chat.nyx-chat-screen{height:calc(100dvh - env(safe-area-inset-bottom));padding:6px 9px 8px;gap:8px}#chat .chatbox{padding:12px 9px 18px}#chat .msg{max-width:96%;font-size:14px}#chat .chat-composer{border-radius:23px}}
 
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header><div class="brand">✦ NYX AI</div><div class="sub">TU UNIVERSO · TUS PERSONAJES · TUS HISTORIAS</div><div class="muted">Compatible con PC, tablet y Android · Diseño adaptable</div></header>
@@ -1373,6 +1373,8 @@ function initSupabase(){
  sb.auth.getSession().then(({data})=>{nyxSession=data.session;refreshNyxAccount()});
  sb.auth.onAuthStateChange((_event,session)=>{nyxSession=session;setTimeout(refreshNyxAccount,0)});
 }
+// La interfaz no debe esperar al CDN de Supabase para activar la navegación.
+window.addEventListener('load',()=>{if(!sb&&window.supabase?.createClient)initSupabase()});
 async function signUpNyx(){
  if(!sb){alert('Primero conecta Supabase en esta misma pantalla.');return}
  const email=document.getElementById('authEmail').value.trim();
