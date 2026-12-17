@@ -249,6 +249,12 @@ body:not(.chat-mode) main{padding-bottom:100px}
 body.chat-mode nav.nyx-nav{display:none}
 @media(max-width:520px){#chat.nyx-chat-screen{height:calc(100dvh - env(safe-area-inset-bottom));padding:6px 9px 8px;gap:8px}#chat .chatbox{padding:12px 9px 18px}#chat .msg{max-width:96%;font-size:14px}#chat .chat-composer{border-radius:23px}}
 
+
+#profile.nyx-profile-page{max-width:850px;margin:0 auto;padding-top:14px}.profile-page-heading{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}.profile-page-heading h1{font-size:27px;margin:3px 0}.profile-eyebrow{font-size:10px;letter-spacing:2px;color:#c39aef;font-weight:800}
+.profile-hero-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#28183c,#171020 58%,#21152e);border:1px solid #76549a;border-radius:24px;padding:22px;margin:8px 0 14px;box-shadow:0 14px 35px #0004}.profile-hero-glow{position:absolute;width:210px;height:210px;right:-65px;top:-100px;border-radius:50%;background:#a875ed33;filter:blur(28px);pointer-events:none}.profile-hero-main{position:relative;display:flex;align-items:center;gap:16px;min-width:0}.profile-avatar-large{flex-basis:82px}.profile-avatar-large .avatar{width:82px;height:82px;border-radius:25px;font-size:32px;border:2px solid #c49aef;box-shadow:0 0 24px #a875ed55;overflow:hidden}.profile-avatar-large .profile-photo{width:82px;height:82px;border-radius:23px;object-fit:cover}.profile-identity{min-width:0}.profile-identity .profile-name-line{font-size:21px;font-weight:850}.profile-identity .muted{font-size:12px;overflow-wrap:anywhere}.profile-identity #profileRoleBadge,.profile-identity #profileBadges{margin-top:5px}.profile-uid{position:relative;font-size:10px;color:#c5afd9;letter-spacing:1px;margin:16px 0 9px}.profile-hero-card .profile-bio{position:relative;font-size:13px;color:#e7d9f4}
+.profile-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 23px}.profile-stat{background:linear-gradient(145deg,#21172d,#15101e);border:1px solid #3e2d52;border-radius:16px;padding:14px 8px;text-align:center;min-width:0}.profile-stat b{display:block;font-size:22px;color:#e4caff}.profile-stat span{font-size:11px;color:#b8a8c9}.profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 10px}.profile-section-heading h2{margin:0;font-size:18px}.profile-section-heading p{margin:3px 0 0;font-size:11px}
+.profile-characters-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}.profile-character-card{overflow:hidden;background:#1b1426;border:1px solid #39294b;border-radius:16px;min-width:0}.profile-character-cover{height:112px;background:linear-gradient(135deg,#4a2d68,#1b1426);display:grid;place-items:center;font-size:32px;color:#e6caff;overflow:hidden}.profile-character-cover img{width:100%;height:100%;object-fit:cover}.profile-character-info{padding:10px}.profile-character-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.profile-character-info span{display:block;color:#b8a8c9;font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-community-card{margin-top:12px}.profile-editor{margin-top:16px}.profile-status-line{text-align:center;margin:12px 0 0}
+@media(max-width:520px){.profile-hero-card{padding:17px}.profile-avatar-large,.profile-avatar-large .avatar,.profile-avatar-large .profile-photo{width:70px;height:70px}.profile-avatar-large{flex-basis:70px}.profile-identity .profile-name-line{font-size:18px}.profile-stats-grid{gap:6px}.profile-stat{padding:11px 4px}.profile-stat b{font-size:19px}.profile-stat span{font-size:10px}.profile-character-cover{height:94px}}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -374,46 +380,16 @@ body.chat-mode nav.nyx-nav{display:none}
 </section>
 
 
-<section id="profile" class="hidden">
-<h1>✦ Cuenta y perfil</h1>
-<div class="notice">Gestiona aquí tu cuenta, foto, biografía e insignias personales.</div>
-
-<div class="card" id="authCard">
- <h2 style="margin-top:0">Iniciar sesión</h2>
- <label>Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" placeholder="tu@correo.com">
- <label>Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña">
- <div class="row"><button class="btn primary grow" onclick="signInNyx()">Iniciar sesión</button><button class="btn grow" onclick="signUpNyx()">Crear cuenta</button></div>
- <p class="muted">La contraseña la gestiona Supabase Authentication; Nyx AI no la almacena en localStorage.</p>
-</div>
-<div class="card hidden" id="signedInCard">
- <div class="profile-preview" id="profilePreview">
-  <div class="row"><div class="profile-avatar-wrap"><div class="avatar" id="profileAvatar">✦</div></div><div class="grow"><div class="profile-name-line"><b id="profileNameLabel">Mi perfil</b><span id="profileNameBadges" class="profile-name-badges" aria-label="Insignias del perfil"></span></div><div class="muted" id="profileEmailLabel"></div><div id="profileRoleBadge" class="hidden"></div><div id="profileBadges" class="hidden"></div></div></div>
-  <h3>Biografía</h3><div class="profile-bio" id="profileBioPreview">Todavía no has escrito una biografía.</div>
- </div>
-
- <div class="card" id="profileSocialCard">
-  <h2 style="margin-top:0">👥 Tu comunidad</h2>
-  <div class="row">
-   <div class="grow"><strong id="followersCount">0</strong><div class="muted">Seguidores</div></div>
-   <div class="grow"><strong id="followingCount">0</strong><div class="muted">Siguiendo</div></div>
-  </div>
-  <div class="row">
-   <button class="btn grow" onclick="showNyxFollowList('followers')">Ver seguidores</button>
-   <button class="btn grow" onclick="showNyxFollowList('following')">Ver seguidos</button>
-  </div>
-  <button class="btn primary" style="width:100%;margin-top:10px" onclick="showTab('people')">Explorar usuarios</button>
-  <p class="muted" id="followStatus">Tu comunidad aparecerá aquí.</p>
- </div>
- <h2>Editar perfil</h2>
- <label>Nombre visible</label><input id="profileNameInput" maxlength="40" placeholder="Tu nombre">
- <label>Foto de perfil (JPG, PNG, WEBP, GIF)</label><input id="profileImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
- <label for="profileBioInput">Tu biografía (máximo 300 caracteres)</label><textarea id="profileBioInput" maxlength="300" placeholder="Cuéntales a los demás un poco sobre ti..."></textarea><div class="muted" id="bioCounter">0/300</div>
- <label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="profilePrivateInput" type="checkbox" style="width:auto"> Perfil privado (no aparecerás en el buscador)</label>
- <div class="notice">Tus insignias de rango se muestran automáticamente según los permisos de tu cuenta. VIP, Especial y Verificado se asignan desde administración.</div>
- <div class="row"><button class="btn primary grow" onclick="saveNyxProfile()">Guardar perfil</button><button class="btn danger" onclick="signOutNyx()">Cerrar sesión</button></div>
- <p class="muted" id="profileStatus"></p>
-</div>
-</section>
+<section id="profile" class="hidden nyx-profile-page">
+<div class="profile-page-heading"><div><span class="profile-eyebrow">NYX AI · CUENTA</span><h1>Mi perfil</h1></div><button class="btn small" onclick="toggleNyxProfileEditor()">⚙ Editar</button></div>
+<div class="card" id="authCard"><h2 style="margin-top:0">Iniciar sesión</h2><label>Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" placeholder="tu@correo.com"><label>Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Tu contraseña"><div class="row"><button class="btn primary grow" onclick="signInNyx()">Iniciar sesión</button><button class="btn grow" onclick="signUpNyx()">Crear cuenta</button></div><p class="muted">La contraseña la gestiona Supabase Authentication; Nyx AI no la almacena en localStorage.</p></div>
+<div class="hidden" id="signedInCard">
+<div class="profile-hero-card"><div class="profile-hero-glow"></div><div class="profile-hero-main"><div class="profile-avatar-wrap profile-avatar-large"><div class="avatar" id="profileAvatar">✦</div></div><div class="profile-identity"><div class="profile-name-line"><b id="profileNameLabel">Mi perfil</b><span id="profileNameBadges" class="profile-name-badges" aria-label="Insignias del perfil"></span></div><div class="muted" id="profileEmailLabel"></div><div id="profileRoleBadge"></div><div id="profileBadges"></div></div></div><div class="profile-uid" id="profileUidLabel">UID · —</div><div class="profile-bio" id="profileBioPreview">Todavía no has escrito una biografía.</div></div>
+<div class="profile-stats-grid"><div class="profile-stat"><b id="profileChatsCount">0</b><span>Chats</span></div><div class="profile-stat"><b id="profileCharactersCount">0</b><span>Personajes</span></div><div class="profile-stat"><b id="followersCount">0</b><span>Seguidores</span></div><div class="profile-stat"><b id="followingCount">0</b><span>Siguiendo</span></div></div>
+<div class="profile-section-heading"><div><h2>Mis personajes</h2><p class="muted">Tus personajes creados en Nyx AI</p></div><button class="btn small" onclick="showTab('characters')">Ver todos</button></div><div id="profileCharactersGrid" class="profile-characters-grid"><div class="empty">Tus personajes aparecerán aquí.</div></div>
+<div class="card profile-community-card" id="profileSocialCard"><div class="profile-section-heading"><div><h2>Mi comunidad</h2><p class="muted">Conecta con otros usuarios</p></div><button class="btn small" onclick="showTab('people')">Explorar</button></div><div class="row"><button class="btn grow" onclick="showNyxFollowList('followers')">Ver seguidores</button><button class="btn grow" onclick="showNyxFollowList('following')">Ver seguidos</button></div><p class="muted" id="followStatus">Tu comunidad aparecerá aquí.</p></div>
+<div class="card profile-editor hidden" id="profileEditor"><h2 style="margin-top:0">Editar perfil</h2><label>Nombre visible</label><input id="profileNameInput" maxlength="40" placeholder="Tu nombre"><label>Foto de perfil (JPG, PNG, WEBP, GIF)</label><input id="profileImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><label for="profileBioInput">Tu biografía (máximo 300 caracteres)</label><textarea id="profileBioInput" maxlength="300" placeholder="Cuéntales a los demás un poco sobre ti..."></textarea><div class="muted" id="bioCounter">0/300</div><label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input id="profilePrivateInput" type="checkbox" style="width:auto"> Perfil privado (no aparecerás en el buscador)</label><div class="notice">Tus insignias y rangos se muestran según los permisos de tu cuenta.</div><div class="row"><button class="btn primary grow" onclick="saveNyxProfile()">Guardar cambios</button><button class="btn danger" onclick="signOutNyx()">Cerrar sesión</button></div><p class="muted" id="profileStatus"></p></div><p class="muted profile-status-line" id="profileStatus"></p>
+</div></section>
 <section id="people" class="hidden">
  <h1>Encontrar usuarios</h1>
  <p class="muted">Descubre creadores de Nyx, conoce sus perfiles y encuentra nuevas historias.</p>
@@ -762,6 +738,7 @@ async function flushNyxCloudSave(){
 function persist(){
  if(accountDataReady&&nyxSession&&nyxSession.user.id===accountDataUserId){saveAccountCache();scheduleNyxCloudSave();scheduleGlobalCharacterSync()}
  renderAll();
+ renderNyxProfileCharacters();
 }
 function showTab(tab){if(tab==='people'&&(!sb||!nyxSession)){alert('Inicia sesión para encontrar usuarios.');tab='profile'}if(tab==='club'&&!isNyxOwnerClient()){alert('Club de Nyx es exclusivo de la cuenta Propietaria verificada.');tab='profile'}document.body.classList.toggle('chat-mode',tab==='chat');document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='chat')renderChat();if(tab==='club')renderClub();if(tab==='scenes')loadScenes();if(tab==='characters')renderCharacters();if(tab==='memory'){renderMemory();loadAutomaticMemories();}if(tab==='admin'){renderSettings();loadFetishPreferences();}if(tab==='worlds')renderWorlds();if(tab==='community')loadNyxCommunity('all');if(tab==='imagegen')loadNyxImageGallery();if(tab==='profile')refreshNyxAccount();if(tab==='people')searchNyxPeople();if(tab==='admin')openAdminTab()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -1416,6 +1393,7 @@ async function refreshNyxAccount(){
  await loadGlobalCharacters();
  document.getElementById('profileNameLabel').textContent=profile?.display_name||'Usuario';
  document.getElementById('profileEmailLabel').textContent=user.email;
+ const uidLabel=document.getElementById('profileUidLabel');if(uidLabel)uidLabel.textContent='UID · '+user.id;
  document.getElementById('profileNameInput').value=profile?.display_name||'';
  document.getElementById('profileBioInput').value=profile?.bio||'';
   if(document.getElementById('profilePrivateInput'))document.getElementById('profilePrivateInput').checked=!!profile?.is_private;
@@ -1423,6 +1401,7 @@ async function refreshNyxAccount(){
  renderProfileBadges(profile);
  const avatar=document.getElementById('profileAvatar');
  if(profile?.avatar_url){avatar.innerHTML=`<img class="profile-photo" src="${escapeHTML(profile.avatar_url)}" alt="Foto de perfil">`}else avatar.textContent=(profile?.display_name||'✦').slice(0,1).toUpperCase();
+ renderNyxProfileCharacters();
  const isOwner=user.email.toLowerCase()===OWNER_EMAIL&&profile?.role==='owner';
  const canModerate=isOwner||['admin','administrator','moderator','mod'].includes(String(profile?.role||'').toLowerCase());
  adminNav?.classList.toggle('hidden',!canModerate);
@@ -1469,6 +1448,17 @@ function renderProfileBadges(profile){
  const extra=badges.filter(b=>!reserved.includes(b));
  const extraEl=document.getElementById('profileBadges');
  if(extraEl)extraEl.innerHTML=extra.map(b=>`<span class="badge-chip">${escapeHTML(b)}</span>`).join('');
+}
+function toggleNyxProfileEditor(){const editor=document.getElementById('profileEditor');if(editor)editor.classList.toggle('hidden')}
+function renderNyxProfileCharacters(){
+ const root=document.getElementById('profileCharactersGrid');if(!root)return;
+ const chars=Array.isArray(data?.characters)?data.characters:[];
+ const chats=new Set((data?.messages||[]).filter(m=>m?.character!=null).map(m=>String(m.character)));
+ const chatsEl=document.getElementById('profileChatsCount');if(chatsEl)chatsEl.textContent=String(chats.size);
+ const charsEl=document.getElementById('profileCharactersCount');if(charsEl)charsEl.textContent=String(chars.length);
+ if(!chars.length){root.innerHTML='<div class="empty" style="grid-column:1/-1">Todavía no has creado personajes.</div>';return}
+ root.innerHTML='';
+ chars.slice(0,4).forEach(c=>{const card=document.createElement('article');card.className='profile-character-card';const cover=document.createElement('div');cover.className='profile-character-cover';if(c.avatar_url){const img=document.createElement('img');img.src=c.avatar_url;img.alt='Avatar de '+(c.name||'personaje');cover.append(img)}else cover.textContent='✦';const info=document.createElement('div');info.className='profile-character-info';const name=document.createElement('b');name.textContent=c.name||'Personaje';const detail=document.createElement('span');detail.textContent=c.personality||'Personalidad sin definir';info.append(name,detail);card.append(cover,info);card.addEventListener('click',()=>showTab('characters'));root.append(card)});
 }
 function updateProfileBioPreview(){
  const value=document.getElementById('profileBioInput')?.value||'';
