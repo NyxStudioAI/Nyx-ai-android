@@ -243,6 +243,28 @@ body.chat-mode main{max-width:100%!important;width:100%!important;padding:0 14px
 #characterList .edit-character{border-radius:22px}
 @media(max-width:420px){#characterList .row{gap:7px}#characterList .edit-character,#characterList .delete-character{font-size:10px;padding:7px}}
 
+
+/* Tarjetas de personajes en Comunidad: avatar, autor, contador y borde por rango */
+#nyxCommunityFeed .nyx-person-card{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:4px 13px;margin:12px 0;padding:12px 14px 12px 12px;background:#17191d;border:2px solid #42444a;border-radius:54px;box-shadow:0 5px 18px #0005;overflow:hidden}
+#nyxCommunityFeed .nyx-person-avatar{grid-column:1;grid-row:1/3;width:62px;height:62px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#292333;color:#eadcff;font-size:24px;font-weight:800}
+#nyxCommunityFeed .nyx-person-avatar img{width:100%;height:100%;object-fit:cover}
+#nyxCommunityFeed .nyx-person-info{grid-column:2;grid-row:1/3;min-width:0}
+#nyxCommunityFeed .nyx-person-info h3{font-size:clamp(17px,4vw,24px);font-weight:650;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nyxCommunityFeed .nyx-person-creator{font-size:clamp(14px,3.5vw,20px);color:#a8abb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nyxCommunityFeed .nyx-person-count{grid-column:3;grid-row:2;color:#a8abb2;font-size:17px;white-space:nowrap;padding-right:5px}
+#nyxCommunityFeed .nyx-person-add{grid-column:3;grid-row:1;justify-self:end;width:52px;height:42px;border:0;border-radius:26px;background:#e9e9eb;color:#17171a;font-size:30px;font-weight:800;line-height:1;cursor:pointer}
+#nyxCommunityFeed .nyx-person-rank{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 10px;border-radius:0 0 10px 10px;background:#292333;color:#fff;opacity:.0;pointer-events:none}
+#nyxCommunityFeed .nyx-person-card.rank-admin{border-color:#e34b58;box-shadow:0 0 0 1px #e34b5855,0 5px 18px #0006}
+#nyxCommunityFeed .nyx-person-card.rank-moderator{border-color:#8952cf;box-shadow:0 0 0 1px #8952cf55,0 5px 18px #0006}
+#nyxCommunityFeed .nyx-person-card.rank-owner{border-color:#d6a62e;box-shadow:0 0 0 1px #d6a62e66,0 5px 18px #0006}
+#nyxCommunityFeed .nyx-person-card.rank-admin .nyx-person-avatar{outline:2px solid #e34b58;outline-offset:2px}
+#nyxCommunityFeed .nyx-person-card.rank-moderator .nyx-person-avatar{outline:2px solid #8952cf;outline-offset:2px}
+#nyxCommunityFeed .nyx-person-card.rank-owner .nyx-person-avatar{outline:2px solid #d6a62e;outline-offset:2px}
+#nyxCommunityFeed .nyx-person-description,#nyxCommunityFeed .nyx-person-actions{grid-column:1/-1}
+#nyxCommunityFeed .nyx-person-description{margin:8px 4px 0;color:#b8a8c9;font-size:13px}
+#nyxCommunityFeed .nyx-person-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:4px}
+@media(max-width:420px){#nyxCommunityFeed .nyx-person-card{grid-template-columns:54px minmax(0,1fr) auto;gap:4px 9px;padding:10px 10px 10px 9px;min-height:78px}#nyxCommunityFeed .nyx-person-avatar{width:52px;height:52px}#nyxCommunityFeed .nyx-person-add{width:42px;height:36px;font-size:26px}#nyxCommunityFeed .nyx-person-count{font-size:14px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1693,19 +1715,46 @@ async function loadNyxCommunity(filter='all'){
  if(creatorIds.length){const {data:creators}=await sb.rpc('nyx_search_public_profiles',{p_search:'',p_ids:creatorIds});(creators||[]).forEach(p=>creatorMap[p.id]=p)}
  const {data:myFollows}=await sb.from('user_follows').select('following_id').eq('follower_id',nyxSession.user.id).in('following_id',creatorIds);
  const followed=new Set((myFollows||[]).map(x=>x.following_id));
+ const {data:myFavorites}=await sb.from('nyx_v4_community_favorites').select('post_id').eq('user_id',nyxSession.user.id).in('post_id',visible.map(x=>x.id));
+ const favoriteIds=new Set((myFavorites||[]).map(x=>x.post_id));
  if(!visible.length){root.textContent='Todavía no hay publicaciones para mostrar.';return}
  root.innerHTML='';
  for(const post of visible){
-  const card=document.createElement('article');card.className='admin-user';
-  const heading=document.createElement('h3');heading.textContent=post.title;
-  const creator=creatorMap[post.user_id];
-  const meta=document.createElement('div');meta.className='muted';meta.textContent=(post.post_type||'creación')+' · '+(creator?.display_name||'Usuario')+' · '+new Date(post.created_at).toLocaleDateString()+(post.is_public?' · Público':' · Privado');
-  const desc=document.createElement('p');desc.textContent=post.description||'';card.append(heading,meta,desc);
-  if(post.cover_url){const img=document.createElement('img');img.src=post.cover_url;img.alt='Portada de '+post.title;img.loading='lazy';img.style.maxWidth='100%';img.style.borderRadius='12px';card.append(img)}
-  const actions=document.createElement('div');actions.className='row';
-  if(post.user_id===nyxSession.user.id){const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=()=>deleteNyxCommunityPost(post.id);actions.append(del)}
-  else {const fav=document.createElement('button');fav.className='btn';fav.textContent='☆ Favorito';fav.onclick=()=>toggleNyxCommunityFavorite(post.id,fav);actions.append(fav);const rating=document.createElement('select');rating.className='btn';rating.setAttribute('aria-label','Valorar publicación');rating.innerHTML='<option value="">Valorar</option><option value="1">1 ★</option><option value="2">2 ★★</option><option value="3">3 ★★★</option><option value="4">4 ★★★★</option><option value="5">5 ★★★★★</option>';rating.onchange=()=>rateNyxCommunityPost(post.id,Number(rating.value));actions.append(rating);const report=document.createElement('button');report.className='btn';report.textContent='Denunciar';report.onclick=()=>reportNyxCommunityPost(post.id);actions.append(report);if(post.user_id!==nyxSession.user.id){const follow=document.createElement('button');follow.className='btn';const isFollowing=followed.has(post.user_id);follow.textContent=isFollowing?'Dejar de seguir':'Seguir creador';follow.onclick=()=>toggleNyxFollow(post.user_id,!followed.has(post.user_id),follow);actions.append(follow)}}
-  card.append(actions);root.append(card);
+  const creator=creatorMap[post.user_id]||{};
+  const role=String(creator.role||'user').toLowerCase();
+  const isOwner=role==='owner'&&String(creator.email||'').toLowerCase()===OWNER_EMAIL;
+  const roleClass=isOwner?'owner':(['admin','administrator'].includes(role)?'admin':(['moderator','mod'].includes(role)?'moderator':'user'));
+  const isCharacter=post.post_type==='character';
+  const card=document.createElement('article');card.className=isCharacter?'nyx-person-card rank-'+roleClass:'admin-user';
+  if(isCharacter){
+   const avatar=document.createElement('div');avatar.className='nyx-person-avatar';
+   const avatarUrl=creator.avatar_url||post.payload?.avatar_url||post.cover_url||'';
+   if(avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt='Avatar de '+(post.title||'personaje');img.loading='lazy';avatar.append(img)}else avatar.textContent=(post.title||'✦').trim().slice(0,1).toUpperCase()||'✦';
+   const info=document.createElement('div');info.className='nyx-person-info';
+   const heading=document.createElement('h3');heading.textContent=post.title;heading.title=post.title;
+   const creatorLine=document.createElement('div');creatorLine.className='nyx-person-creator';creatorLine.textContent=creator.display_name||'Usuario';
+   const messageCount=Number(post.payload?.message_count??post.payload?.messages_count??post.payload?.chat_count??0);
+   const count=document.createElement('span');count.className='nyx-person-count';count.innerHTML='▢ '+(Number.isFinite(messageCount)?messageCount:0);
+   info.append(heading,creatorLine);card.append(avatar,info,count);
+   const add=document.createElement('button');add.className='nyx-person-add';add.type='button';add.textContent=favoriteIds.has(post.id)?'✓':'+';add.title=favoriteIds.has(post.id)?'Quitar de favoritos':'Añadir a favoritos';add.setAttribute('aria-label',add.title);add.onclick=()=>toggleNyxCommunityFavorite(post.id,add);card.append(add);
+   const roleLabel=isOwner?'Propietaria':roleClass==='admin'?'Admin':roleClass==='moderator'?'Mod':'';
+   if(roleLabel){const badge=document.createElement('span');badge.className='nyx-person-rank';badge.textContent=roleLabel;card.append(badge)}
+   const detail=document.createElement('p');detail.className='nyx-person-description';detail.textContent=post.description||'';card.append(detail);
+   const actions=document.createElement('div');actions.className='nyx-person-actions';
+   if(post.user_id===nyxSession.user.id){const del=document.createElement('button');del.className='btn danger small';del.textContent='Eliminar';del.onclick=()=>deleteNyxCommunityPost(post.id);actions.append(del)}
+   else {const follow=document.createElement('button');follow.className='btn small';follow.textContent=followed.has(post.user_id)?'Dejar de seguir':'Seguir';follow.onclick=()=>toggleNyxFollow(post.user_id,!followed.has(post.user_id),follow);actions.append(follow);const report=document.createElement('button');report.className='btn small';report.textContent='Denunciar';report.onclick=()=>reportNyxCommunityPost(post.id);actions.append(report)}
+   card.append(actions);
+  }else{
+   const heading=document.createElement('h3');heading.textContent=post.title;
+   const meta=document.createElement('div');meta.className='muted';meta.textContent=(post.post_type||'creación')+' · '+(creator.display_name||'Usuario')+' · '+new Date(post.created_at).toLocaleDateString()+(post.is_public?' · Público':' · Privado');
+   const desc=document.createElement('p');desc.textContent=post.description||'';card.append(heading,meta,desc);
+   if(post.cover_url){const img=document.createElement('img');img.src=post.cover_url;img.alt='Portada de '+post.title;img.loading='lazy';img.style.maxWidth='100%';img.style.borderRadius='12px';card.append(img)}
+   const actions=document.createElement('div');actions.className='row';
+   if(post.user_id===nyxSession.user.id){const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=()=>deleteNyxCommunityPost(post.id);actions.append(del)}
+   else {const fav=document.createElement('button');fav.className='btn';fav.textContent=favoriteIds.has(post.id)?'★ Guardado':'☆ Favorito';fav.onclick=()=>toggleNyxCommunityFavorite(post.id,fav);actions.append(fav);const rating=document.createElement('select');rating.className='btn';rating.setAttribute('aria-label','Valorar publicación');rating.innerHTML='<option value="">Valorar</option><option value="1">1 ★</option><option value="2">2 ★★</option><option value="3">3 ★★★</option><option value="4">4 ★★★★</option><option value="5">5 ★★★★★</option>';rating.onchange=()=>rateNyxCommunityPost(post.id,Number(rating.value));actions.append(rating);const report=document.createElement('button');report.className='btn';report.textContent='Denunciar';report.onclick=()=>reportNyxCommunityPost(post.id);actions.append(report);const follow=document.createElement('button');follow.className='btn';follow.textContent=followed.has(post.user_id)?'Dejar de seguir':'Seguir creador';follow.onclick=()=>toggleNyxFollow(post.user_id,!followed.has(post.user_id),follow);actions.append(follow)}
+   card.append(actions);
+  }
+  root.append(card);
  }
 }
 async function deleteNyxCommunityPost(id){if(!sb||!nyxSession||!confirm('¿Eliminar tu publicación?'))return;const {error}=await sb.from('nyx_v4_community_posts').delete().eq('id',id).eq('user_id',nyxSession.user.id);if(error)alert('No se pudo eliminar: '+error.message);else loadNyxCommunity('all')}
