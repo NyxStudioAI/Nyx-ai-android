@@ -208,6 +208,32 @@ body:not(.chat-mode) main{padding-bottom:100px}
 
 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.grid .admin-user{min-width:0}.grid img{display:block;object-fit:cover;max-height:260px}
+
+/* NYX V5 — chat inmersivo basado en la referencia del usuario */
+body.chat-mode{background:#08090d!important}
+body.chat-mode main{max-width:100%!important;width:100%!important;padding:0 14px 10px!important}
+.nyx-chat-screen{height:100dvh!important;min-height:100dvh!important;gap:8px!important;padding:0 0 max(9px,env(safe-area-inset-bottom))!important}
+.chat-topbar{padding:9px 2px 5px!important}
+.chat-person{background:#15161bdc!important;border:1px solid #ffffff22!important}
+.chat-back,.chat-tool{background:#17181edc!important}
+#chat .chatbox{background:transparent!important;border:0!important;border-radius:0!important;padding:8px 2px 12px!important;backdrop-filter:none!important}
+#chat .scene-chat-intro{background:#08090bea!important;border:1px solid #ffffff14!important;border-radius:18px!important}
+#chat .msg{max-width:96%!important;border-radius:18px!important;padding:13px 15px!important;font-size:15px!important;line-height:1.55!important;box-shadow:0 5px 18px #0005!important}
+#chat .msg.bot{background:#08090bf0!important;border:1px solid #ffffff0d!important;border-top-left-radius:5px!important;color:#eeeef2!important}
+#chat .msg.user{background:#e8e8ec!important;color:#24242a!important;border:0!important;border-top-right-radius:5px!important}
+.chat-composer{background:#24272bdc!important;border:1px solid #ffffff2a!important;border-radius:24px!important}
+#chat .chat-composer textarea{min-height:48px!important}
+.chat-options{position:fixed!important;left:16px!important;right:16px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:60!important;max-height:72dvh!important;border-radius:25px!important;background:#242629f5!important;border:1px solid #ffffff30!important;box-shadow:0 16px 55px #0009!important;backdrop-filter:blur(22px)!important}
+.chat-options[open]{overflow:auto!important}
+.chat-options summary{font-size:0!important;text-align:center!important;padding:15px 42px 13px!important;color:#fff!important;font-weight:800!important}
+.chat-options summary:before{content:'Ajuste de chat';font-size:19px!important}
+.chat-options summary:after{content:'×'!important;position:absolute!important;right:14px!important;top:10px!important;float:none!important;width:30px!important;height:30px!important;border-radius:50%!important;background:#f3f3f5!important;color:#25252a!important;font-size:23px!important;line-height:29px!important;text-align:center!important}
+.chat-options-inner{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px 10px!important;padding:4px 14px 16px!important}
+.chat-options-inner label{color:#e5e1e9!important}
+.chat-options-inner select{background:#17191f!important;border-color:#ffffff20!important}
+.chat-options-inner .notice{background:#302b37!important}
+@media(max-width:520px){body.chat-mode main{padding:0 10px 8px!important}#chat .msg{max-width:98%!important}.chat-options{left:12px!important;right:12px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
